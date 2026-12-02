@@ -21,6 +21,7 @@ namespace NVSEditor
         };
 
         private VisualElement _listContainer;
+        private VisualScriptingGraphData _graphData;
 
         public VariablesPanel()
         {
@@ -45,6 +46,14 @@ namespace NVSEditor
             _listContainer = new VisualElement();
             Add(_listContainer);
 
+            SetGraphData(null);
+        }
+
+        // 対象のグラフを切り替える。nullならパネル全体を無効化する。
+        public void SetGraphData(VisualScriptingGraphData data)
+        {
+            _graphData = data;
+            SetEnabled(data != null);
             Refresh();
         }
 
@@ -67,7 +76,8 @@ namespace NVSEditor
 
         private void AddMember(Type type, MemberKind kind)
         {
-            VisualScriptingGraphData data = LoadOrCreateGraphData();
+            VisualScriptingGraphData data = _graphData;
+            if (data == null) return;
 
             string baseName = type.Name;
             string name = baseName;
@@ -85,7 +95,8 @@ namespace NVSEditor
 
         private void RemoveMember(string memberName)
         {
-            VisualScriptingGraphData data = LoadOrCreateGraphData();
+            VisualScriptingGraphData data = _graphData;
+            if (data == null) return;
             data.Members.RemoveAll(m => m.Name == memberName);
             SaveGraphData(data);
             Refresh();
@@ -93,7 +104,8 @@ namespace NVSEditor
 
         private void SetDefaultValue(string memberName, string value)
         {
-            VisualScriptingGraphData data = LoadOrCreateGraphData();
+            VisualScriptingGraphData data = _graphData;
+            if (data == null) return;
             MemberVariableData member = data.Members.Find(m => m.Name == memberName);
             if (member == null) return;
 
@@ -104,7 +116,8 @@ namespace NVSEditor
         private void Refresh()
         {
             _listContainer.Clear();
-            VisualScriptingGraphData data = LoadOrCreateGraphData();
+            VisualScriptingGraphData data = _graphData;
+            if (data == null) return;
 
             foreach (MemberVariableData member in data.Members)
             {
@@ -130,17 +143,6 @@ namespace NVSEditor
 
                 _listContainer.Add(row);
             }
-        }
-
-        private static VisualScriptingGraphData LoadOrCreateGraphData()
-        {
-            VisualScriptingGraphData data = AssetDatabase.LoadAssetAtPath<VisualScriptingGraphData>(VisualScriptingGraphView.GraphDataPath);
-            if (data == null)
-            {
-                data = ScriptableObject.CreateInstance<VisualScriptingGraphData>();
-                AssetDatabase.CreateAsset(data, VisualScriptingGraphView.GraphDataPath);
-            }
-            return data;
         }
 
         private static void SaveGraphData(VisualScriptingGraphData data)

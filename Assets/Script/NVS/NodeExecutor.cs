@@ -186,19 +186,29 @@ public class NodeExecutor
         return method;
     }
 
-    private static object ConvertLiteral(string value, Type type)
+    // メンバ変数の初期値(文字列)を指定の型に変換する。
+    // 変換できない文字列は警告を出して既定値にする(例外でグラフ全体が実行できなくなるのを防ぐ)。
+    // 小数点の解釈がPCの地域設定に左右されないよう、InvariantCultureで変換する。
+    private static object ConvertLiteral(string memberName, string value, Type type)
     {
-        if (string.IsNullOrEmpty(value))
-        {
-            return type.IsValueType ? Activator.CreateInstance(type) : null;
-        }
+        object defaultValue = type.IsValueType ? Activator.CreateInstance(type) : null;
+        if (string.IsNullOrEmpty(value)) return defaultValue;
 
         if (type == typeof(bool))
         {
             return bool.TryParse(value, out bool result) && result;
         }
 
-        return Convert.ChangeType(value, type);
+        try
+        {
+            if (type.IsEnum) return Enum.Parse(type, value, ignoreCase: true);
+            return Convert.ChangeType(value, type, System.Globalization.CultureInfo.InvariantCulture);
+        }
+        catch (Exception e) when (e is FormatException || e is InvalidCastException || e is OverflowException || e is ArgumentException)
+        {
+            Debug.LogWarning($"メンバ '{memberName}' の初期値 \"{value}\" を {type.Name} に変換できないため、既定値を使います。");
+            return defaultValue;
+        }
     }
 
     #endregion
@@ -231,7 +241,7 @@ public class NodeExecutor
             }
             else
             {
-                members[member.Name] = ConvertLiteral(member.DefaultValue, type);
+                members[member.Name] = ConvertLiteral(member.Name, member.DefaultValue, type);
             }
         }
 

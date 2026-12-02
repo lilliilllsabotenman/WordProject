@@ -13,27 +13,23 @@ namespace NVSEditor
     // 状態を持たないstaticクラス(呼び出しごとにGraphViewの参照を渡してもらう)。
     public static class GraphSerializer
     {
-        public static void Save(IEnumerable<Node> nodes, IEnumerable<Edge> edges)
+        // 検査に通ればdataへ書き込んで保存しtrueを返す。検査で中断した場合はfalse(dataは変更しない)。
+        public static bool Save(VisualScriptingGraphData data, IEnumerable<Node> nodes, IEnumerable<Edge> edges)
         {
+            if (data == null) return false;
+
             List<Edge> edgeList = edges.ToList();
 
             if (!PortCompatibility.AreAllCompatible(edgeList, out List<string> incompatibleEdges))
             {
                 Debug.LogWarning("型が一致しないエッジがあるため保存を中断しました: " + string.Join(", ", incompatibleEdges));
-                return;
+                return false;
             }
 
             if (!CycleDetector.HasNoCycles(edgeList, out List<string> cycles))
             {
                 Debug.LogWarning("循環参照があるため保存を中断しました(実行時にクラッシュする可能性があります): " + string.Join(", ", cycles));
-                return;
-            }
-
-            VisualScriptingGraphData data = AssetDatabase.LoadAssetAtPath<VisualScriptingGraphData>(VisualScriptingGraphView.GraphDataPath);
-            if (data == null)
-            {
-                data = ScriptableObject.CreateInstance<VisualScriptingGraphData>();
-                AssetDatabase.CreateAsset(data, VisualScriptingGraphView.GraphDataPath);
+                return false;
             }
 
             data.Nodes.Clear();
@@ -77,16 +73,16 @@ namespace NVSEditor
             AssetDatabase.SaveAssets();
 
             WarnMissingParameters(data);
+            return true;
         }
 
-        public static void Load(VisualScriptingGraphView graphView)
+        // GraphViewの中身をdataの内容で置き換える。dataがnullなら空にするだけ。
+        public static void Load(VisualScriptingGraphData data, VisualScriptingGraphView graphView)
         {
-            VisualScriptingGraphData data = AssetDatabase.LoadAssetAtPath<VisualScriptingGraphData>(VisualScriptingGraphView.GraphDataPath);
+            graphView.DeleteElements(graphView.graphElements.ToList());
             if (data == null) return;
 
             Type sourceType = !string.IsNullOrEmpty(data.TargetTypeName) ? Type.GetType(data.TargetTypeName) : null;
-
-            graphView.DeleteElements(graphView.graphElements.ToList());
 
             Dictionary<string, BaseNode> nodeMap = new Dictionary<string, BaseNode>();
 
@@ -139,6 +135,8 @@ namespace NVSEditor
 
                 graphView.AddElement(outputPort.ConnectTo(inputPort));
             }
+
+            graphView.EnsureStartNode();
         }
 
         private static Type ResolveMemberType(VisualScriptingGraphData data, string memberName)

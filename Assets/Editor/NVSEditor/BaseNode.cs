@@ -87,6 +87,18 @@ namespace NVSEditor
 
             ParamsContainer.Add(row);
 
+            // 会話データの引数には、中身のプレビューを付ける
+            if (type == typeof(NovelGameSettings) && valueProp != null)
+            {
+                DialoguePreview preview = new DialoguePreview();
+                preview.SetSettings(valueProp.objectReferenceValue as NovelGameSettings);
+                ParamsContainer.Add(preview);
+
+                PropertyField previewSource = row.Q<PropertyField>();
+                previewSource?.RegisterValueChangeCallback(evt =>
+                    preview.SetSettings(evt.changedProperty.objectReferenceValue as NovelGameSettings));
+            }
+
             RefreshExpandedState();
             RefreshPorts();
         }

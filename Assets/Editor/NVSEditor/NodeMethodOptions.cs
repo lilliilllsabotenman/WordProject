@@ -29,15 +29,39 @@ namespace NVSEditor
             return GetMethodNames(sourceType, typeof(VisualScriptingConditionAttribute));
         }
 
+        // 右クリックメニューに出すメソッド名の一覧。sourceTypeのHideNodeCategoriesで隠したカテゴリは除く。
         private static List<string> GetMethodNames(Type sourceType, Type attributeType)
         {
             if (sourceType == null) return new List<string>();
 
+            string[] hidden = sourceType.GetCustomAttribute<HideNodeCategoriesAttribute>(inherit: true)?.Categories
+                              ?? Array.Empty<string>();
+
             return sourceType
                 .GetMethods(BindingFlags.Public | BindingFlags.Instance)
                 .Where(m => m.GetCustomAttribute(attributeType) != null)
+                .Where(m => !hidden.Contains(GetCategory(m)))
                 .Select(m => m.Name)
                 .ToList();
+        }
+
+        // メソッドに付いた属性のCategory。未指定ならnull。
+        private static string GetCategory(MethodInfo method)
+        {
+            string category =
+                method.GetCustomAttribute<VisualScriptingActionAttribute>()?.Category
+                ?? method.GetCustomAttribute<VisualScriptingConditionAttribute>()?.Category
+                ?? method.GetCustomAttribute<VisualScriptingGetter>()?.Category;
+            return string.IsNullOrEmpty(category) ? null : category;
+        }
+
+        // 右クリックメニューのカテゴリ名。属性で未指定ならfallback(ノード種別ごとの既定名)を返す。
+        public static string GetCategory(Type sourceType, string methodName, string fallback)
+        {
+            MethodInfo method = sourceType?
+                .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                .FirstOrDefault(m => m.Name == methodName);
+            return (method != null ? GetCategory(method) : null) ?? fallback;
         }
 
         public static List<MethodParamInfo> GetMethodParams(Type sourceType, string methodName)
@@ -63,7 +87,20 @@ namespace NVSEditor
                 .GetMethods(BindingFlags.Public | BindingFlags.Instance)
                 .FirstOrDefault(m => m.Name == methodName);
 
-            return method?.ReturnType;
+            return UnwrapTask(method?.ReturnType);
+        }
+
+        // 実行側(NodeExecutor)はTaskを待ってから結果を取り出すため、ポートの型もそれに合わせる。
+        // Task → void(出力ポートなし)、Task<T> → T。
+        private static Type UnwrapTask(Type returnType)
+        {
+            if (returnType == null) return null;
+            if (returnType == typeof(System.Threading.Tasks.Task)) return typeof(void);
+            if (returnType.IsGenericType && returnType.GetGenericTypeDefinition() == typeof(System.Threading.Tasks.Task<>))
+            {
+                return returnType.GetGenericArguments()[0];
+            }
+            return returnType;
         }
 
         public static bool IsGetter(Type sourceType, string methodName)
