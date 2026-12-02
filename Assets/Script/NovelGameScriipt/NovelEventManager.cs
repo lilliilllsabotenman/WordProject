@@ -10,7 +10,12 @@ using MyTween;
 
 public class NovelEventManager : MonoBehaviour
 {
-    [Header("会話データ設定")]
+    [Header("イベントグラフ(Novel Event Editorで作成)")]
+    [SerializeField] private VisualScriptingGraphData eventGraph;
+
+    // TODO: 旧形式。全シーンのグラフ変換を確認したら削除する。
+    // 再生には使わない(Tools/Novel Event/旧リストをグラフに変換 の読み取り元としてだけ残している)。
+    [Header("旧: 会話データ設定(変換用・再生されません)")]
     [SerializeField] private List<NovelGameData> novelGameSettings;
 
     [Header("共通表示設定")]
@@ -52,6 +57,7 @@ public class NovelEventManager : MonoBehaviour
     private MassageExecuter mExecuter;
     private NovelAnimationManager animationManager;
     private CancellationTokenSource dialogueCts;
+    private CancellationTokenSource graphCts;
     private Task currentDialogueTask;
     private float defaultTypingSpeed;
     private bool isFastForwarding;
@@ -267,6 +273,36 @@ public class NovelEventManager : MonoBehaviour
 
 #endregion
 
+#region グラフのノードから呼ばれる再生処理(NovelNodeSource)
+
+    public Task PlayAnimationAsync(NovelAnimationSettings anim)
+    {
+        if (anim == null || animationManager == null) return Task.CompletedTask;
+        return animationManager.PlayAnimation(anim);
+    }
+
+    // 旧リスト再生と同じく、完了を待たない(BGMは鳴らし続けるため)。
+    public void PlaySound(SoundData sound)
+    {
+        if (sound == null || soundHub == null) return;
+        soundHub.Play(sound, bgmVolumeCap);
+    }
+
+    public void LoadScene(string sceneName)
+    {
+        if (string.IsNullOrEmpty(sceneName)) return;
+
+        if (UnityEngine.SceneManagement.SceneUtility.GetBuildIndexByScenePath(sceneName) < 0)
+        {
+            Debug.LogError($"シーン '{sceneName}' が Build Settings に登録されていません。");
+            return;
+        }
+
+        UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+    }
+
+#endregion
+
 #region Play
 
     public void Play(NovelGameSettings setting, Action finishAction)
@@ -301,26 +337,34 @@ public class NovelEventManager : MonoBehaviour
     }
 
 #region 会話ループ
-
-
-
     private async Task Novel()
     {
         if(mouse != null)
         {
             mouse.IsControll = false;
         }
-        
-        foreach (NovelGameData setting in novelGameSettings)
+
+        if (eventGraph != null)
         {
-            
-            Debug.Log("Run Text Loop");
-            if (setting is NovelGameSettings csv)
-                await PlayAsync(csv);
-            if (setting is NovelAnimationSettings anim)
-                await animationManager.PlayAnimation(anim);
-            if (setting is SoundData sound)
-                soundHub.Play(sound, bgmVolumeCap);
+            graphCts = new CancellationTokenSource();
+            RuntimeNodeExecutor executor = new RuntimeNodeExecutor(eventGraph, new NovelNodeSource(this));
+            try
+            {
+                await executor.RunAsync(graphCts.Token);
+            }
+            catch (OperationCanceledException)
+            {
+                // シーン破棄などで中断された。後続のシーン遷移もしない。
+                return;
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this);
+            }
+        }
+        else if (novelGameSettings != null && novelGameSettings.Exists(s => s != null))
+        {
+            Debug.LogWarning($"{name}: イベントグラフが未設定です。旧リストは再生されません(Tools/Novel Event/旧リストをグラフに変換 で変換してください)。", this);
         }
 
         if(mouse != null)
@@ -381,6 +425,12 @@ public class NovelEventManager : MonoBehaviour
             isFastForwarding = false;
             commonResourceSettings.option.typingSpeed = defaultTypingSpeed;
         }
+    }
+
+    private void OnDestroy()
+    {
+        // シーン遷移などで破棄されたら、実行中のグラフも止める(次のノードへ進まない)。
+        graphCts?.Cancel();
     }
 
     private void OnDisable()

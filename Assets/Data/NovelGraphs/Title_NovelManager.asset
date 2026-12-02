@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a75c991a46fdf242989c3cb294ea3e8, type: 3}
+  m_Name: Title_NovelManager
+  m_EditorClassIdentifier: Assembly-CSharp::VisualScriptingGraphData
+  Nodes:
+  - rid: 4064563580686565536
+  - rid: 4064563580686565537
+  Edges:
+  - OutputNodeGuid: 3689df78-4e39-4b40-b0a9-300af7875b8e
+    OutputPortName: Out
+    InputNodeGuid: e23821c7-0e7c-44ac-801f-db5b43971e4e
+    InputPortName: In
+  Members: []
+  TargetTypeName: NovelNodeSource, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+    PublicKeyToken=null
+  references:
+    version: 2
+    RefIds:
+    - rid: 4064563580686565536
+      type: {class: StartNodeData, ns: , asm: Assembly-CSharp}
+      data:
+        Guid: 3689df78-4e39-4b40-b0a9-300af7875b8e
+        Title: "\u958B\u59CB"
+        Position:
+          serializedVersion: 2
+          x: 100
+          y: 200
+          width: 0
+          height: 0
+        Params: []
+    - rid: 4064563580686565537
+      type: {class: ActionNodeData, ns: , asm: Assembly-CSharp}
+      data:
+        Guid: e23821c7-0e7c-44ac-801f-db5b43971e4e
+        Title: "\u4F1A\u8A71\u3092\u518D\u751F"
+        Position:
+          serializedVersion: 2
+          x: 400
+          y: 200
+          width: 0
+          height: 0
+        Params:
+        - Key: dialogue
+          Value:
+            rid: 4064563580686565538
+        MethodKey: PlayDialogue
+    - rid: 4064563580686565538
+      type: {class: 'ParamValue`1[[NovelGameSettings, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 11400000, guid: af93c3b5ccbc13942a584b464b5aefe1, type: 2}

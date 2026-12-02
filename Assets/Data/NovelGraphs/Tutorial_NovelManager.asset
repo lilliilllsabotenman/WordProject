@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a75c991a46fdf242989c3cb294ea3e8, type: 3}
+  m_Name: Tutorial_NovelManager
+  m_EditorClassIdentifier: Assembly-CSharp::VisualScriptingGraphData
+  Nodes:
+  - rid: 4064563580686565539
+  - rid: 4064563580686565540
+  Edges:
+  - OutputNodeGuid: b6f804e1-5f3e-4c8e-a52c-85210ed73ea2
+    OutputPortName: Out
+    InputNodeGuid: beef55c9-2892-4f6d-99ad-21565ba87e45
+    InputPortName: In
+  Members: []
+  TargetTypeName: NovelNodeSource, Assembly-CSharp, Version=0.0.0.0, Culture=neutral,
+    PublicKeyToken=null
+  references:
+    version: 2
+    RefIds:
+    - rid: 4064563580686565539
+      type: {class: StartNodeData, ns: , asm: Assembly-CSharp}
+      data:
+        Guid: b6f804e1-5f3e-4c8e-a52c-85210ed73ea2
+        Title: "\u958B\u59CB"
+        Position:
+          serializedVersion: 2
+          x: 100
+          y: 200
+          width: 0
+          height: 0
+        Params: []
+    - rid: 4064563580686565540
+      type: {class: ActionNodeData, ns: , asm: Assembly-CSharp}
+      data:
+        Guid: beef55c9-2892-4f6d-99ad-21565ba87e45
+        Title: "\u30B5\u30A6\u30F3\u30C9\u3092\u518D\u751F"
+        Position:
+          serializedVersion: 2
+          x: 400
+          y: 200
+          width: 0
+          height: 0
+        Params:
+        - Key: sound
+          Value:
+            rid: 4064563580686565541
+        MethodKey: PlaySound
+    - rid: 4064563580686565541
+      type: {class: 'ParamValue`1[[SoundData, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 11400000, guid: e5aec6108bac13f41aa71c458554795a, type: 2}

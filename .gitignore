@@ -50,6 +50,9 @@ crashlytics-build.properties
 # Packages
 /[Pp]ackages/vpm-manifest.json
 
+# バックアップファイル
+*.bak
+
 # Unityクラッシュ時の復旧シーン
 /[Aa]ssets/_[Rr]ecovery/
 /[Aa]ssets/_[Rr]ecovery.meta

@@ -756,6 +756,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6377478451f07c742addc06f4cea0936, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  eventGraph: {fileID: 11400000, guid: 72c3e4ef4f8fdf944b6d57a93cc62138, type: 2}
   novelGameSettings:
   - {fileID: 11400000, guid: 8a8eb373bfc04374eaaee972c1948857, type: 2}
   - {fileID: 11400000, guid: ea343feeefa1c5e4fb58eedfac176d8c, type: 2}
@@ -769,6 +770,7 @@ MonoBehaviour:
   CharacterDialogueText: {fileID: 951851126}
   CharacterNamePlate: {fileID: 1420345091}
   soundHub: {fileID: 1715233390}
+  bgmVolumeCap: 1
   isEvent: 0
   SceneName: Title
   fastForwardKey: 306
