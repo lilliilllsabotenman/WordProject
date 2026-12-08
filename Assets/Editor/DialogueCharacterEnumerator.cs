@@ -8,13 +8,14 @@ using UnityEngine;
 public static class DialogueCharacterEnumerator
 {
     private const string OutputPath = "Assets/Editor/DialogueCharacters.txt";
+    private const string DialogueFolder = "Assets/Data/Dialogue";
  
     [MenuItem("Tools/Dialogue/Enumerate Used Characters")]
     public static void Enumerate()
     {
-        var characters = new SortedSet<char>();
+        SortedSet<char> characters = new SortedSet<char>();
  
-        foreach (var csvPath in Directory.EnumerateFiles("Assets/Scenes", "*.csv", SearchOption.AllDirectories))
+        foreach (string csvPath in Directory.EnumerateFiles(DialogueFolder, "*.csv", SearchOption.AllDirectories))
         {
             string text = File.ReadAllText(csvPath, Encoding.UTF8);
  

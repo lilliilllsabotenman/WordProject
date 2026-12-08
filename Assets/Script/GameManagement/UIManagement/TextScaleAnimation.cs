@@ -33,10 +33,18 @@ public class TextScaleAnimation : MonoBehaviour
         float scale = 1f + (elapsedTime * speed) * amplitude;
         transform.localScale = baseScale * scale;
 
-        if(elapsedTime >= limitTime) 
+        if(elapsedTime >= limitTime)
         {
+            // 状態を変えてから通知する(通知先で例外・再初期化が起きても1回きりを保つ)
+            isRunning = false;
             IsTimeUp?.Invoke();
         }
+    }
+
+    // 制限時間のカウントと拡大を止める(正解確定後に時間切れ扱いにならないようにする)
+    public void StopTimer()
+    {
+        isRunning = false;
     }
 
     public void isFinished()

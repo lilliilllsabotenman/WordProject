@@ -17,7 +17,7 @@ public class TitleSceneManagement : MonoBehaviour
     [SerializeField] private List<TextMeshProUGUI> sentenceSlots;
 
     [Header("マウスオブジェクト")]
-    [SerializeField] private MouseControllBase mosue;
+    [SerializeField] private MouseControlBase mosue;
 
     [Header("判定後、次の処理までの間")]
     [SerializeField] private float judgeDelay = 0.5f;
@@ -96,14 +96,14 @@ public class TitleSceneManagement : MonoBehaviour
         sentenceSlotIndex = 0;
         if (sentenceSlots != null)
         {
-            foreach (var slot in sentenceSlots)
+            foreach (TextMeshProUGUI slot in sentenceSlots)
             {
                 if (slot != null) slot.text = string.Empty;
             }
         }
 
-        var template = titleSceneData.SceneData[0].SentenceData;
-        var slotCards = placer.Place(template, null);
+        SentenceTemplate template = titleSceneData.SceneData[0].SentenceData;
+        List<WordCardView> slotCards = placer.Place(template, null);
         wordSlot.Initialize(template, slotCards);//どうせ全部一緒の内容で行けるようにしてあるから０番直指定
         wordManager.Initialize(template);
     }

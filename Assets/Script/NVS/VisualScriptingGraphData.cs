@@ -1,4 +1,4 @@
-// Script/Animation/VisualScriptingGraphData.cs
+// Script/NVS/VisualScriptingGraphData.cs
 using System;
 using System.Collections.Generic;
 using UnityEngine;

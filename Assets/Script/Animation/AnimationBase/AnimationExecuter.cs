@@ -114,7 +114,7 @@ namespace MyTween
                 return;
             }
 
-            var evaluator = new EasingEvaluator();
+            EasingEvaluator evaluator = new EasingEvaluator();
             float elapsed = 0f;
 
             while (elapsed < duration)

@@ -49,7 +49,7 @@ public class SentenceText : MonoBehaviour
         StringBuilder builder = new();
         int slotIndex = 0;
 
-        foreach (var element in currentTemplate.elements)
+        foreach (SentenceElement element in currentTemplate.elements)
         {
             if (builder.Length > 0)
             {

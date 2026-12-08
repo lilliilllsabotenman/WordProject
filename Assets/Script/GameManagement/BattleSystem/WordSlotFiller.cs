@@ -12,6 +12,7 @@ public class WordSlotFiller
     {
         this.slotCards = slotCards;
         nextIndex = 0;
+        UpdateNextSlotHighlight();
     }
 
     public void AddWord(WordAsset word)
@@ -20,5 +21,15 @@ public class WordSlotFiller
 
         slotCards[nextIndex].SetWord(word);
         nextIndex++;
+        UpdateNextSlotHighlight();
+    }
+
+    // 次に単語が入るスロットの枠だけ点滅させる(全部埋まったらどれも点滅させない)。
+    private void UpdateNextSlotHighlight()
+    {
+        for (int i = 0; i < slotCards.Count; i++)
+        {
+            slotCards[i].SetNextSlotHighlight(i == nextIndex);
+        }
     }
 }

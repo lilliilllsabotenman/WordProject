@@ -30,15 +30,15 @@ public class SentenceCardPlacer
 
     private List<WordCardView> PlaceByLayoutData(SentenceLayoutData data)
     {
-        var slotCards = new List<WordCardView>();
-        var anchor = (RectTransform)(layoutAnchor != null ? layoutAnchor : container);
-        var scale = data.layoutScale;
+        List<WordCardView> slotCards = new List<WordCardView>();
+        RectTransform anchor = (RectTransform)(layoutAnchor != null ? layoutAnchor : container);
+        float scale = data.layoutScale;
 
         CreateSharedBackground(data.sprite, data.spriteSize, anchor, scale);
 
-        foreach (var entry in data.entries)
+        foreach (CardLayoutEntry entry in data.entries)
         {
-            var card = WordCardView.Create(
+            WordCardView card = WordCardView.Create(
                 anchor,
                 data.fontSize * scale,
                 data.fontColor,
@@ -47,7 +47,7 @@ public class SentenceCardPlacer
                 data.charsAtMaxFontSize,
                 data.charsAtMinFontSize,
                 data.cardBackgroundPrefab);
-            var rt = card.GetComponent<RectTransform>();
+            RectTransform rt = card.GetComponent<RectTransform>();
             rt.anchoredPosition = entry.position * scale;
             rt.sizeDelta = entry.size * scale;
 
@@ -62,6 +62,8 @@ public class SentenceCardPlacer
             else
             {
                 card.SetFixedText(entry.displayText, entry.spriteData);
+                // 固定文字は単語が入らないので枠を点滅させない。
+                card.SetNextSlotHighlight(false);
             }
 
             instances.Add(card);
@@ -75,8 +77,8 @@ public class SentenceCardPlacer
     {
         if (sprite == null) return;
 
-        var backgroundObject = new GameObject("SentenceBackground", typeof(RectTransform));
-        var backgroundTransform = (RectTransform)backgroundObject.transform;
+        GameObject backgroundObject = new GameObject("SentenceBackground", typeof(RectTransform));
+        RectTransform backgroundTransform = (RectTransform)backgroundObject.transform;
         backgroundTransform.SetParent(anchor, false);
         backgroundTransform.SetAsFirstSibling();
         backgroundTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -92,11 +94,11 @@ public class SentenceCardPlacer
 
     private List<WordCardView> PlaceByTemplate(SentenceTemplate template)
     {
-        var slotCards = new List<WordCardView>();
+        List<WordCardView> slotCards = new List<WordCardView>();
 
-        foreach (var element in template.elements)
+        foreach (SentenceElement element in template.elements)
         {
-            var card = WordCardView.Create(container);
+            WordCardView card = WordCardView.Create(container);
 
             if (element.type == SentenceElementType.FixedText)
             {
@@ -116,7 +118,7 @@ public class SentenceCardPlacer
 
     private void Clear()
     {
-        foreach (var card in instances)
+        foreach (WordCardView card in instances)
             if (card != null) Object.Destroy(card.gameObject);
         instances.Clear();
 

@@ -11,7 +11,7 @@ public class BattleManager
     private TextScaleAnimation currentTextObject;
     private readonly SpriteRenderer enemySpriteRenderer;
     private readonly LifeManager lifeManager;
-    private readonly MouseControllBase mouse;
+    private readonly MouseControlBase mouse;
     private readonly NovelAnimationManager animationManager;
     private readonly ISoundPlayer soundPlayer;
     private readonly SoundData completeSE;
@@ -42,7 +42,7 @@ public class BattleManager
         Transform wordContainer,
         Transform sentenceLayoutAnchor,
         LifeManager lifeManager,
-        MouseControllBase mouse,
+        MouseControlBase mouse,
         List<WordObject> wordObjects,
         List<WordAsset> wordPool,
         NovelAnimationManager animationManager,
@@ -149,7 +149,7 @@ public class BattleManager
 
     private void PlaceAndInitializeSlots()
     {
-        var slotCards = placer.Place(roundData.enemyData.sentenceTemplate, roundData.enemyData.sentenceLayoutData);
+        List<WordCardView> slotCards = placer.Place(roundData.enemyData.sentenceTemplate, roundData.enemyData.sentenceLayoutData);
         wordSlot.Initialize(roundData.enemyData.sentenceTemplate, slotCards);
     }
 
@@ -173,12 +173,20 @@ public class BattleManager
 
     private async Task ResolveJudgement(bool correct)
     {
+        // 正解が確定した時点でタイマーを止める。判定待ちや正解演出の最中に時間切れでGameOverにならないようにする。
+        // 不正解時は止めない(制限時間はそのまま進む)。
+        if (correct && currentTextObject != null)
+        {
+            currentTextObject.StopTimer();
+        }
+
+        // 判定中は単語を選べないようにする。判定待ちの間に追加クリックされると isFulled が再発火し、二重判定になるため。
+        mouse.IsControll = false;
+
         await TweenActions.AnimateAsync(judgeDelay, null, _ => { });
 
         if (correct)
         {
-            mouse.IsControll = false;
-
             if (roundData.enemyData.correctAnimations != null)
             {
                 await roundData.enemyData.correctAnimations.PlayAsync(animationManager, autoAdvance: true);
@@ -197,6 +205,9 @@ public class BattleManager
 
         soundPlayer?.Play(failureSE);
         Incorrect();
+
+        // 不正解時はスロットを作り直したので再び選べるようにする(正解時は次ラウンドのInitializeBattleで戻る)。
+        mouse.IsControll = true;
     }
 
     private const float ShatterForce = 15f;
@@ -247,7 +258,7 @@ public class BattleManager
     {
         if (clearText == null) return;
 
-        var fadeData = new FadeRuntimeData
+        FadeRuntimeData fadeData = new FadeRuntimeData
         {
             Target = new TextMeshProUGUIAdapter(clearText),
             Start = clearText.alpha,

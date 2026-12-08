@@ -24,7 +24,7 @@ public class GameManagement : MonoBehaviour
     [SerializeField] private LifeManager lifeManager;
 
     [Header("単語選択用マウスカーソル")]
-    [SerializeField] private MouseControllBase mouse;
+    [SerializeField] private MouseControlBase mouse;
 
     [Header("BGM/SE再生用ハブ")]
     [SerializeField] private SoundHub soundHub;
@@ -48,7 +48,7 @@ public class GameManagement : MonoBehaviour
 
     private void Awake()
     {
-        var animationManager = new NovelAnimationManager(
+        NovelAnimationManager animationManager = new NovelAnimationManager(
             FindObjectsByType<NovelAnimationObject>(FindObjectsSortMode.None));
 
         battleManager = new BattleManager(
@@ -60,7 +60,7 @@ public class GameManagement : MonoBehaviour
             lifeManager,
             mouse,
             new List<WordObject>(FindObjectsByType<WordObject>(FindObjectsSortMode.None)),
-            new List<WordAsset>(Resources.LoadAll<WordAsset>("WordSettings/WordAssts")),
+            new List<WordAsset>(Resources.LoadAll<WordAsset>("WordSettings/WordAssets")),
             animationManager,
             soundHub,
             completeSE,
@@ -79,7 +79,6 @@ public class GameManagement : MonoBehaviour
             animationManager,
             Clear,
             GameOver,
-            mouse,
             battleBgmVolumeCap);
 
         roundManager.InitializeCurrentRound();

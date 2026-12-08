@@ -15,4 +15,4 @@ MonoBehaviour:
   type: 1
   audioClip: {fileID: 8300000, guid: 4d7e82b97b93785449aa71d29c973b41, type: 3}
   fadeDuration: 1
-  delay: 0.5
+  delay: 0

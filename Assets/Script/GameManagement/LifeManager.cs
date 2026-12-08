@@ -14,7 +14,7 @@ public class LifeManager
     public void Initialize()
     {
         int ActiveObjectCount = 0;
-        foreach(var obj in objects)
+        foreach(GameObject obj in objects)
         {
             if(obj.activeSelf) ActiveObjectCount ++;
         }

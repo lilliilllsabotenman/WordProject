@@ -27,12 +27,15 @@ public class SentenceLayoutEditor : EditorWindow
     public static void Open() => GetWindow<SentenceLayoutEditor>("Sentence Layout Editor");
 
     [UnityEditor.Callbacks.OnOpenAsset]
-    public static bool OnOpenAsset(int instanceID, int line)
+    public static bool OnOpenAsset(EntityId entityId, int line)
     {
-        var asset = EditorUtility.InstanceIDToObject(instanceID) as SentenceLayoutData;
-        if (asset == null) return false;
+        Object openedObject = EditorUtility.EntityIdToObject(entityId);
 
-        var window = GetWindow<SentenceLayoutEditor>("Sentence Layout Editor");
+        SentenceLayoutData asset = openedObject as SentenceLayoutData;
+
+        if (!asset) return false;
+
+        SentenceLayoutEditor window = GetWindow<SentenceLayoutEditor>("Sentence Layout Editor");
         window.data = asset;
         window.Repaint();
         return true; // Unity デフォルトの Inspector 表示をキャンセル
@@ -166,19 +169,19 @@ public class SentenceLayoutEditor : EditorWindow
 
     private void DrawCanvas()
     {
-        var canvasRect = GUILayoutUtility.GetRect(
+        Rect canvasRect = GUILayoutUtility.GetRect(
             GUIContent.none, GUIStyle.none,
             GUILayout.ExpandWidth(true), GUILayout.Height(CANVAS_HEIGHT));
 
         EditorGUI.DrawRect(canvasRect, new Color(0.13f, 0.13f, 0.13f));
 
-        var e = Event.current;
+        Event e = Event.current;
 
         HandleZoom(canvasRect, e);
         HandlePan(canvasRect, e);
 
         // スプライト中心 = origin + panOffset（キャンバス左上基点）
-        var spriteCenter = canvasRect.position + origin + panOffset;
+        Vector2 spriteCenter = canvasRect.position + origin + panOffset;
 
         DrawSprite(canvasRect, spriteCenter);
 
@@ -205,8 +208,8 @@ public class SentenceLayoutEditor : EditorWindow
         float ratio   = newZoom / zoom;
 
         // マウス位置が変わらないよう panOffset を補正
-        var mouseInCanvas = e.mousePosition - canvasRect.position;
-        var oldCenter     = origin + panOffset;
+        Vector2 mouseInCanvas = e.mousePosition - canvasRect.position;
+        Vector2 oldCenter     = origin + panOffset;
         panOffset = mouseInCanvas - origin - (mouseInCanvas - oldCenter) * ratio;
         zoom      = newZoom;
 
@@ -242,18 +245,18 @@ public class SentenceLayoutEditor : EditorWindow
     {
         if (data?.sprite != null)
         {
-            var tex  = data.sprite.texture;
-            var rect = data.sprite.rect;
-            var displaySize = (data.spriteSize != Vector2.zero ? data.spriteSize : rect.size) * data.layoutScale;
+            Texture2D tex  = data.sprite.texture;
+            Rect rect = data.sprite.rect;
+            Vector2 displaySize = (data.spriteSize != Vector2.zero ? data.spriteSize : rect.size) * data.layoutScale;
             float w  = displaySize.x * zoom;
             float h  = displaySize.y * zoom;
-            var drawRect = new Rect(center.x - w * 0.5f, center.y - h * 0.5f, w, h);
-            var uv = new Rect(
+            Rect drawRect = new Rect(center.x - w * 0.5f, center.y - h * 0.5f, w, h);
+            Rect uv = new Rect(
                 rect.x / tex.width,  rect.y / tex.height,
                 rect.width / tex.width, rect.height / tex.height);
 
             GUI.BeginClip(canvasRect);
-            var local = new Rect(drawRect.x - canvasRect.x, drawRect.y - canvasRect.y, w, h);
+            Rect local = new Rect(drawRect.x - canvasRect.x, drawRect.y - canvasRect.y, w, h);
             GUI.DrawTextureWithTexCoords(local, tex, uv);
             GUI.EndClip();
         }
@@ -273,16 +276,16 @@ public class SentenceLayoutEditor : EditorWindow
 
     private void DrawCard(Vector2 spriteCenter, int i, Event e)
     {
-        var entry    = data.entries[i];
-        var center   = spriteCenter + entry.position * data.layoutScale * zoom * new Vector2(1f, -1f);
-        var cardSize = entry.size * data.layoutScale * zoom;
-        var cardRect = new Rect(
+        CardLayoutEntry entry    = data.entries[i];
+        Vector2 center   = spriteCenter + entry.position * data.layoutScale * zoom * new Vector2(1f, -1f);
+        Vector2 cardSize = entry.size * data.layoutScale * zoom;
+        Rect cardRect = new Rect(
             center.x - cardSize.x * 0.5f,
             center.y - cardSize.y * 0.5f,
             cardSize.x, cardSize.y);
 
         bool selected = i == selectedIndex;
-        var bg = entry.isSlot ? new Color(0.25f, 0.38f, 0.58f) : new Color(0.28f, 0.28f, 0.28f);
+        Color bg = entry.isSlot ? new Color(0.25f, 0.38f, 0.58f) : new Color(0.28f, 0.28f, 0.28f);
         if (selected) bg += new Color(0.15f, 0.15f, 0.15f);
 
         EditorGUI.DrawRect(cardRect, bg);
@@ -326,7 +329,7 @@ public class SentenceLayoutEditor : EditorWindow
         if (isDragging && e.type == EventType.MouseDrag && e.button == 0 && selectedIndex >= 0)
         {
             // マウスの移動量をズームで割ってワールド座標に変換
-            var delta = e.mousePosition - dragStart;
+            Vector2 delta = e.mousePosition - dragStart;
             data.entries[selectedIndex].position = originalPos + new Vector2(delta.x, -delta.y) / (zoom * data.layoutScale);
             EditorUtility.SetDirty(data);
             Repaint();
@@ -357,7 +360,7 @@ public class SentenceLayoutEditor : EditorWindow
             return;
         }
 
-        var entry = data.entries[selectedIndex];
+        CardLayoutEntry entry = data.entries[selectedIndex];
         EditorGUI.BeginChangeCheck();
 
         EditorGUILayout.LabelField($"Card [{selectedIndex}]", EditorStyles.boldLabel);
@@ -389,7 +392,7 @@ public class SentenceLayoutEditor : EditorWindow
         if (entry.spriteData?.sprite != null)
         {
             GUILayout.Space(4);
-            var preview = AssetPreview.GetAssetPreview(entry.spriteData.sprite);
+            Texture2D preview = AssetPreview.GetAssetPreview(entry.spriteData.sprite);
             if (preview != null)
                 GUILayout.Label(preview, GUILayout.Width(80), GUILayout.Height(80));
         }
