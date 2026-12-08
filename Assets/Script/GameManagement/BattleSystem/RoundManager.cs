@@ -13,7 +13,6 @@ public class RoundManager
 
     private readonly Action clear;
 
-    private readonly MouseControllBase mouseControlBase;
     private readonly Action gameOver;
     private readonly float battleBgmVolumeCap;
 
@@ -27,7 +26,6 @@ public class RoundManager
         NovelAnimationManager animationManager,
         Action clear,
         Action gameOver,
-        MouseControllBase mouseControllBase,
         float battleBgmVolumeCap = 1f)
     {
         this.gameData = gameData;
@@ -38,7 +36,6 @@ public class RoundManager
 
         this.clear = clear;
         this.gameOver = gameOver;
-        this.mouseControlBase = mouseControlBase;
         this.battleBgmVolumeCap = battleBgmVolumeCap;
     }
 
@@ -87,10 +84,6 @@ public class RoundManager
         {
             battleManager.DeactivateBattleObjects();
 
-            if(mouseControlBase != null)
-            {
-
-            }
             novelEventManager.Play(round.dialogueCSV, NovelFinished);
 
             return;

@@ -9,7 +9,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Title/Title.unity
     guid: a2fdc63e4c426d940b238c43dc122d6d
   - enabled: 1
-    path: Assets/Scenes/Game/BeginPlayData/BeginPlay.unity
+    path: Assets/Scenes/BeginPlay/BeginPlay.unity
     guid: d87e7bdae07343548a62fa346efda31d
   - enabled: 1
     path: Assets/Scenes/Game/Game.unity

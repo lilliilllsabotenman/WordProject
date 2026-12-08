@@ -37,7 +37,7 @@ namespace MyTween
             get => spriteRenderer.color.a;
             set
             {
-                var c = spriteRenderer.color;
+                Color c = spriteRenderer.color;
                 c.a = Mathf.Clamp01(value);
                 spriteRenderer.color = c;
             }
@@ -76,7 +76,7 @@ namespace MyTween
             get => image.color.a;
             set
             {
-                var c = image.color;
+                Color c = image.color;
                 c.a = Mathf.Clamp01(value);
                 image.color = c;
             }

@@ -36,7 +36,7 @@ namespace NVSEditor
         // Execポートを生成するヘルパー
         protected Port CreateExecPort(Direction direction, Port.Capacity capacity)
         {
-            var port = Port.Create<Edge>(
+            Port port = Port.Create<Edge>(
                 Orientation.Horizontal,
                 direction,
                 capacity,
@@ -49,7 +49,7 @@ namespace NVSEditor
         // BaseNode
         protected Port CreateDataPort(Direction direction, string portName, Type dataType, Port.Capacity capacity = Port.Capacity.Single)
         {
-            var port = Port.Create<Edge>(
+            Port port = Port.Create<Edge>(
                 Orientation.Horizontal,
                 direction,
                 capacity,

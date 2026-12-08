@@ -1,4 +1,4 @@
-// Script/Animation/INodeActionSource.cs
+// Script/NVS/INodeActionSource.cs
 using UnityEngine;
 
 // このインターフェースを実装したクラスのメソッドが、

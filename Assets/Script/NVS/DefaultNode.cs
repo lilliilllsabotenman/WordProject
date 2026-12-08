@@ -1,4 +1,4 @@
-// Script/Animation/DefaultNode.cs
+// Script/NVS/DefaultNode.cs
 using UnityEngine;
 
 // ノードエディタで標準的に使える汎用アクション/ゲッター群。
