@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: "\u6587\u5B8C\u6210"
   m_EditorClassIdentifier: Assembly-CSharp::SoundData
   type: 1
-  audioClip: {fileID: 8300000, guid: 4d7e82b97b93785449aa71d29c973b41, type: 3}
+  audioClip: {fileID: 8300000, guid: 0251a25d29204588968a08630a30a374, type: 3}
   fadeDuration: 1
   delay: 0
