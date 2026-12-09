@@ -5,7 +5,7 @@ namespace NVSEditor
 {
     public class StartNode : BaseNode
     {
-        public StartNode() : base("開始")
+        public StartNode(StartNodeData data) : base(data, "開始")
         {
             // Startはインプットなし、アウトプットのみ
             Port execOut = CreateExecPort(Direction.Output, Port.Capacity.Multi);

@@ -16,41 +16,52 @@ public class SoundManager
         this.seSource = seSource;
     }
 
-    public async Task Play(SoundData sound, float bgmVolumeCap = 1f)
+    public Task Play(SoundData sound, float bgmVolumeCap = 1f)
     {
-        if (sound == null || sound.audioClip == null)
+        if (sound == null)
         {
             Debug.LogWarning("Play: SoundDataが未設定です。再生をスキップします。");
+            return Task.CompletedTask;
+        }
+
+        return Play(sound.type, sound.audioClip, sound.volume, sound.fadeDuration, sound.delay, bgmVolumeCap);
+    }
+
+    public async Task Play(SoundType type, AudioClip audioClip, float volume, float fadeDuration, float delay, float bgmVolumeCap = 1f)
+    {
+        if (audioClip == null)
+        {
+            Debug.LogWarning("Play: AudioClipが未設定です。再生をスキップします。");
             return;
         }
 
-        if (sound.delay > 0f)
+        if (delay > 0f)
         {
-            await TweenActions.AnimateAsync(sound.delay, null, _ => { });
+            await TweenActions.AnimateAsync(delay, null, _ => { });
         }
 
-        switch (sound.type)
+        switch (type)
         {
             case SoundType.BGM:
-                await SwitchBGM(sound, bgmVolumeCap);
+                await SwitchBGM(audioClip, volume, fadeDuration, bgmVolumeCap);
                 break;
             case SoundType.SE:
-                executer.PlayOneShot(seSource, sound.audioClip);
+                executer.PlayOneShot(seSource, audioClip);
                 break;
         }
     }
 
-    private async Task SwitchBGM(SoundData sound, float volumeCap)
+    private async Task SwitchBGM(AudioClip audioClip, float volume, float fadeDuration, float volumeCap)
     {
-        float targetVolume = Mathf.Min(sound.volume, volumeCap);
+        float targetVolume = Mathf.Min(volume, volumeCap);
 
-        if (current.clip == sound.audioClip)
+        if (current.clip == audioClip)
         {
             current.volume = targetVolume;
             return;
         }
 
-        await executer.CrossFadeAsync(current, next, sound.audioClip, sound.fadeDuration, targetVolume);
+        await executer.CrossFadeAsync(current, next, audioClip, fadeDuration, targetVolume);
 
         (current, next) = (next, current);
     }

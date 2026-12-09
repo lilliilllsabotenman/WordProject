@@ -2,141 +2,87 @@
 using UnityEditor;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
-using UnityEngine.UIElements;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 namespace NVSEditor
 {
-    // GraphView上のノード/エッジ ⇔ VisualScriptingGraphDataアセット の変換を担う。
-    // 状態を持たないstaticクラス(呼び出しごとにGraphViewの参照を渡してもらう)。
+    // アセット(VisualScriptingGraphData)のノードデータ → エディター上のノード の生成と、ディスクへの保存を担う。
+    // 編集内容はその場でアセットに反映されている(VisualScriptingGraphView)ので、ここで変換して書き戻すことはない。
     public static class GraphSerializer
     {
-        // 検査に通ればdataへ書き込んで保存しtrueを返す。検査で中断した場合はfalse(dataは変更しない)。
-        public static bool Save(VisualScriptingGraphData data, IEnumerable<Node> nodes, IEnumerable<Edge> edges)
+        // アセットのノードデータから、エディター上のノードを作る。対応しない種別ならnull。
+        public static BaseNode CreateNode(BaseNodeData data, VisualScriptingGraphData graph)
         {
-            if (data == null) return false;
+            Type sourceType = !string.IsNullOrEmpty(graph.TargetTypeName) ? Type.GetType(graph.TargetTypeName) : null;
+
+            BaseNode node = data switch
+            {
+                StartNodeData startData => new StartNode(startData),
+                ActionNodeData actionData when NodeMethodOptions.IsGetter(sourceType, actionData.MethodKey) => new GetterNode(
+                    actionData,
+                    NodeMethodOptions.GetMethodParams(sourceType, actionData.MethodKey),
+                    NodeMethodOptions.GetReturnType(sourceType, actionData.MethodKey),
+                    NodeMethodOptions.GetDisplayName(sourceType, actionData.MethodKey)),
+                ActionNodeData actionData => new ActionNode(
+                    actionData,
+                    NodeMethodOptions.GetMethodParams(sourceType, actionData.MethodKey),
+                    NodeMethodOptions.GetReturnType(sourceType, actionData.MethodKey),
+                    NodeMethodOptions.GetActionDisplayName(sourceType, actionData.MethodKey)),
+                ConditionNodeData conditionData => new ConditionNode(
+                    conditionData,
+                    NodeMethodOptions.GetMethodParams(sourceType, conditionData.MethodKey),
+                    NodeMethodOptions.GetConditionDisplayName(sourceType, conditionData.MethodKey)),
+                GetMemberNodeData getMemberData => new GetMemberNode(getMemberData, ResolveMemberType(graph, getMemberData.MemberName)),
+                SetMemberNodeData setMemberData => new SetMemberNode(setMemberData, ResolveMemberType(graph, setMemberData.MemberName)),
+                _ => null
+            };
+            if (node == null) return null;
+
+            // 実行時のエラーメッセージにタイトルを使うため、表示名が変わっていたらデータにも反映する。
+            if (data.Title != node.title)
+            {
+                data.Title = node.title;
+                node.DataChanged = true;
+            }
+
+            node.SetPosition(data.Position);
+            return node;
+        }
+
+        // アセットをディスクに書き込む。接続に問題があれば知らせる(書き込みは行う)。
+        public static void Save(VisualScriptingGraphData data, IEnumerable<Edge> edges)
+        {
+            if (data == null) return;
 
             List<Edge> edgeList = edges.ToList();
+            List<string> problems = new List<string>();
 
             if (!PortCompatibility.AreAllCompatible(edgeList, out List<string> incompatibleEdges))
             {
-                Debug.LogWarning("型が一致しないエッジがあるため保存を中断しました: " + string.Join(", ", incompatibleEdges));
-                return false;
+                problems.Add("型が一致しない接続: " + string.Join(", ", incompatibleEdges));
             }
 
             if (!CycleDetector.HasNoCycles(edgeList, out List<string> cycles))
             {
-                Debug.LogWarning("循環参照があるため保存を中断しました(実行時にクラッシュする可能性があります): " + string.Join(", ", cycles));
-                return false;
+                problems.Add("循環参照(実行時にクラッシュする可能性があります): " + string.Join(", ", cycles));
             }
 
-            data.Nodes.Clear();
-            data.Edges.Clear();
-
-            foreach (BaseNode node in nodes.ToList().Cast<BaseNode>())
+            List<string> missing = FindMissingMethodKeys(data);
+            if (missing.Count > 0)
             {
-                BaseNodeData nodeData = node switch
-                {
-                    ActionNode actionNode => new ActionNodeData { MethodKey = actionNode.ActionKey, Params = NodeParamHolder.Clone(actionNode.Params) },
-                    ConditionNode conditionNode => new ConditionNodeData { MethodKey = conditionNode.ConditionKey, Params = NodeParamHolder.Clone(conditionNode.Params) },
-                    GetterNode getterNode => new ActionNodeData { MethodKey = getterNode.ActionKey, Params = NodeParamHolder.Clone(getterNode.Params) },
-                    GetMemberNode getMemberNode => new GetMemberNodeData { MemberName = getMemberNode.MemberName },
-                    SetMemberNode setMemberNode => new SetMemberNodeData { MemberName = setMemberNode.MemberName },
-                    StartNode => new StartNodeData(),
-                    _ => null
-                };
-                if (nodeData == null) continue;
-
-                nodeData.Guid = node.NodeGuid;
-                nodeData.Title = node.title;
-                nodeData.Position = node.GetPosition();
-                data.Nodes.Add(nodeData);
+                problems.Add("キー未入力のノード: " + string.Join(", ", missing));
             }
 
-            foreach (Edge edge in edgeList)
+            AssetDatabase.SaveAssetIfDirty(data);
+
+            if (problems.Count > 0)
             {
-                if (edge.output.node is not BaseNode outputNode) continue;
-                if (edge.input.node is not BaseNode inputNode) continue;
-
-                data.Edges.Add(new EdgeData
-                {
-                    OutputNodeGuid = outputNode.NodeGuid,
-                    OutputPortName = edge.output.portName,
-                    InputNodeGuid = inputNode.NodeGuid,
-                    InputPortName = edge.input.portName
-                });
+                string message = string.Join("\n", problems);
+                Debug.LogWarning($"「{data.name}」を保存しましたが、問題があります:\n{message}", data);
+                EditorUtility.DisplayDialog("保存しました(要確認)", message, "OK");
             }
-
-            EditorUtility.SetDirty(data);
-            AssetDatabase.SaveAssets();
-
-            WarnMissingParameters(data);
-            return true;
-        }
-
-        // GraphViewの中身をdataの内容で置き換える。dataがnullなら空にするだけ。
-        public static void Load(VisualScriptingGraphData data, VisualScriptingGraphView graphView)
-        {
-            graphView.DeleteElements(graphView.graphElements.ToList());
-            if (data == null) return;
-
-            Type sourceType = !string.IsNullOrEmpty(data.TargetTypeName) ? Type.GetType(data.TargetTypeName) : null;
-
-            Dictionary<string, BaseNode> nodeMap = new Dictionary<string, BaseNode>();
-
-            foreach (BaseNodeData nodeData in data.Nodes)
-            {
-                BaseNode node = nodeData switch
-                {
-                    StartNodeData => new StartNode(),
-                    ActionNodeData actionData when NodeMethodOptions.IsGetter(sourceType, actionData.MethodKey) => new GetterNode(
-                        actionData.MethodKey,
-                        NodeMethodOptions.GetMethodParams(sourceType, actionData.MethodKey),
-                        NodeMethodOptions.GetReturnType(sourceType, actionData.MethodKey),
-                        NodeParamHolder.Clone(actionData.Params),
-                        NodeMethodOptions.GetDisplayName(sourceType, actionData.MethodKey)),
-                    ActionNodeData actionData => new ActionNode(
-                        actionData.MethodKey,
-                        NodeMethodOptions.GetMethodParams(sourceType, actionData.MethodKey),
-                        NodeMethodOptions.GetReturnType(sourceType, actionData.MethodKey),
-                        NodeParamHolder.Clone(actionData.Params),
-                        NodeMethodOptions.GetActionDisplayName(sourceType, actionData.MethodKey)),
-                    ConditionNodeData conditionData => new ConditionNode(
-                        conditionData.MethodKey,
-                        NodeMethodOptions.GetMethodParams(sourceType, conditionData.MethodKey),
-                        NodeParamHolder.Clone(conditionData.Params),
-                        NodeMethodOptions.GetConditionDisplayName(sourceType, conditionData.MethodKey)),
-                    GetMemberNodeData getMemberData => new GetMemberNode(getMemberData.MemberName, ResolveMemberType(data, getMemberData.MemberName)),
-                    SetMemberNodeData setMemberData => new SetMemberNode(setMemberData.MemberName, ResolveMemberType(data, setMemberData.MemberName)),
-                    _ => null
-                };
-                if (node == null) continue;
-
-                node.NodeGuid = nodeData.Guid;
-                node.SetPosition(nodeData.Position);
-                graphView.AddElement(node);
-                nodeMap[nodeData.Guid] = node;
-            }
-
-            foreach (EdgeData edgeData in data.Edges)
-            {
-                BaseNode outputNode;
-                BaseNode inputNode;
-                if (!nodeMap.TryGetValue(edgeData.OutputNodeGuid, out outputNode)) continue;
-                if (!nodeMap.TryGetValue(edgeData.InputNodeGuid, out inputNode)) continue;
-
-                Port outputPort = outputNode.Query<Port>().ToList()
-                    .Find(p => p.direction == Direction.Output && p.portName == edgeData.OutputPortName);
-                Port inputPort = inputNode.Query<Port>().ToList()
-                    .Find(p => p.direction == Direction.Input && p.portName == edgeData.InputPortName);
-                if (outputPort == null || inputPort == null) continue;
-
-                graphView.AddElement(outputPort.ConnectTo(inputPort));
-            }
-
-            graphView.EnsureStartNode();
         }
 
         private static Type ResolveMemberType(VisualScriptingGraphData data, string memberName)
@@ -146,9 +92,9 @@ namespace NVSEditor
             return Type.GetType(member.TypeName);
         }
 
-        // Action/Conditionノードでキー(MethodKey)が空のまま保存された場合に警告する。
+        // Action/Conditionノードでキー(MethodKey)が空のものを列挙する。
         // 実行時のDictionaryキー不一致(未登録キー)はここでは検出できない(実行側の登録内容をEditorは知らないため)。
-        private static void WarnMissingParameters(VisualScriptingGraphData data)
+        private static List<string> FindMissingMethodKeys(VisualScriptingGraphData data)
         {
             List<string> missing = new List<string>();
             foreach (BaseNodeData nodeData in data.Nodes)
@@ -164,11 +110,7 @@ namespace NVSEditor
                     missing.Add(nodeData.GetType().Name + " (" + nodeData.Guid.Substring(0, 8) + ")");
                 }
             }
-
-            if (missing.Count > 0)
-            {
-                Debug.LogWarning("キー未入力のノードがあります: " + string.Join(", ", missing));
-            }
+            return missing;
         }
     }
 }

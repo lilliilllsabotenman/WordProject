@@ -50,11 +50,39 @@ MonoBehaviour:
           width: 0
           height: 0
         Params:
-        - Key: sound
+        - Key: type
           Value:
-            rid: 4064563580686565541
+            rid: 4064563737480659153
+        - Key: audioClip
+          Value:
+            rid: 4064563737480659154
+        - Key: volume
+          Value:
+            rid: 4064563737480659155
+        - Key: fadeDuration
+          Value:
+            rid: 4064563737480659156
+        - Key: delay
+          Value:
+            rid: 4064563737480659157
         MethodKey: PlaySound
-    - rid: 4064563580686565541
-      type: {class: 'ParamValue`1[[SoundData, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+    - rid: 4064563737480659153
+      type: {class: 'ParamValue`1[[SoundType, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
       data:
-        value: {fileID: 11400000, guid: e5aec6108bac13f41aa71c458554795a, type: 2}
+        value: 0
+    - rid: 4064563737480659154
+      type: {class: 'ParamValue`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 8300000, guid: e21fab576c1eee341b8ad4bbf5bdc3f4, type: 3}
+    - rid: 4064563737480659155
+      type: {class: 'ParamValue`1[[System.Single, mscorlib]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: 0.214
+    - rid: 4064563737480659156
+      type: {class: 'ParamValue`1[[System.Single, mscorlib]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: 1
+    - rid: 4064563737480659157
+      type: {class: 'ParamValue`1[[System.Single, mscorlib]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: 0

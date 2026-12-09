@@ -10,6 +10,17 @@ namespace NVSEditor
     {
         public string Name;
         public Type Type;
+
+        // 引数の既定値(C#の省略可能引数)。無ければnull。ノードを新しく置いたときの入力欄の初期値になる。
+        public object DefaultValue;
+
+        // [DialogueCsv]が付いた引数なら、入力欄の下に会話のプレビューを出す。
+        public bool ShowDialoguePreview;
+
+        // [ParamRange]が付いた引数なら、入力欄をスライダーにする。
+        public bool HasRange;
+        public float RangeMin;
+        public float RangeMax;
     }
 
     public static class NodeMethodOptions
@@ -75,8 +86,23 @@ namespace NVSEditor
             if (method == null) return new List<MethodParamInfo>();
 
             return method.GetParameters()
-                .Select(p => new MethodParamInfo { Name = p.Name, Type = p.ParameterType })
+                .Select(ToParamInfo)
                 .ToList();
+        }
+
+        private static MethodParamInfo ToParamInfo(ParameterInfo p)
+        {
+            ParamRangeAttribute range = p.GetCustomAttribute<ParamRangeAttribute>();
+            return new MethodParamInfo
+            {
+                Name = p.Name,
+                Type = p.ParameterType,
+                DefaultValue = p.HasDefaultValue ? p.DefaultValue : null,
+                ShowDialoguePreview = p.GetCustomAttribute<DialogueCsvAttribute>() != null,
+                HasRange = range != null,
+                RangeMin = range != null ? range.Min : 0f,
+                RangeMax = range != null ? range.Max : 0f
+            };
         }
 
         public static Type GetReturnType(Type sourceType, string methodName)

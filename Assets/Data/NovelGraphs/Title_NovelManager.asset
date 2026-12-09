@@ -50,11 +50,25 @@ MonoBehaviour:
           width: 0
           height: 0
         Params:
-        - Key: dialogue
+        - Key: dialogueType
           Value:
-            rid: 4064563580686565538
+            rid: 4064563737480659150
+        - Key: dialogueCSV
+          Value:
+            rid: 4064563737480659151
+        - Key: textColor
+          Value:
+            rid: 4064563737480659152
         MethodKey: PlayDialogue
-    - rid: 4064563580686565538
-      type: {class: 'ParamValue`1[[NovelGameSettings, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+    - rid: 4064563737480659150
+      type: {class: 'ParamValue`1[[NovelGameDialogue.DialogueType, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
       data:
-        value: {fileID: 11400000, guid: af93c3b5ccbc13942a584b464b5aefe1, type: 2}
+        value: 1
+    - rid: 4064563737480659151
+      type: {class: 'ParamValue`1[[UnityEngine.TextAsset, UnityEngine.CoreModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 4900000, guid: 119e998e49b501642b7c7bb7820b27b5, type: 3}
+    - rid: 4064563737480659152
+      type: {class: 'ParamValue`1[[UnityEngine.Color, UnityEngine.CoreModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {r: 1, g: 1, b: 1, a: 1}
