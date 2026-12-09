@@ -8,11 +8,11 @@ public interface ISoundPlayer
 public class SoundHub : MonoBehaviour, ISoundPlayer
 {
     [Header("BGM再生用AudioSource(クロスフェード用に2つ)")]
-    [SerializeField] private AudioSource bgmSourceA;
-    [SerializeField] private AudioSource bgmSourceB;
+    [SerializeField, Label("BGM再生元A")] private AudioSource bgmSourceA;
+    [SerializeField, Label("BGM再生元B")] private AudioSource bgmSourceB;
 
     [Header("SE再生用AudioSource")]
-    [SerializeField] private AudioSource seSource;
+    [SerializeField, Label("SE再生元")] private AudioSource seSource;
 
     private SoundManager soundManager;
 

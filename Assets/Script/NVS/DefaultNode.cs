@@ -39,19 +39,19 @@ public class DefaultNode : INodeActionSource
     public float Divide(float a, float b) => a / b;
 
     [VisualScriptingGetter(DisplayName = "絶対値", Category = CategoryMath)]
-    public float Abs(float f) => Mathf.Abs(f);
+    public float Abs([Label("値")] float f) => Mathf.Abs(f);
 
     [VisualScriptingGetter(DisplayName = "範囲内に収める", Category = CategoryMath)]
-    public float Clamp(float value, float min, float max) => Mathf.Clamp(value, min, max);
+    public float Clamp([Label("値")] float value, [Label("最小")] float min, [Label("最大")] float max) => Mathf.Clamp(value, min, max);
 
     [VisualScriptingGetter(DisplayName = "0〜1に収める", Category = CategoryMath)]
-    public float Clamp01(float value) => Mathf.Clamp01(value);
+    public float Clamp01([Label("値")] float value) => Mathf.Clamp01(value);
 
     [VisualScriptingGetter(DisplayName = "線形補間", Category = CategoryMath)]
-    public float Lerp(float a, float b, float t) => Mathf.Lerp(a, b, t);
+    public float Lerp([Label("開始")] float a, [Label("終了")] float b, [Label("割合")] float t) => Mathf.Lerp(a, b, t);
 
     [VisualScriptingGetter(DisplayName = "補間率を求める", Category = CategoryMath)]
-    public float InverseLerp(float a, float b, float value) => Mathf.InverseLerp(a, b, value);
+    public float InverseLerp([Label("開始")] float a, [Label("終了")] float b, [Label("値")] float value) => Mathf.InverseLerp(a, b, value);
 
     [VisualScriptingGetter(DisplayName = "小さい方", Category = CategoryMath)]
     public float Min(float a, float b) => Mathf.Min(a, b);
@@ -60,25 +60,25 @@ public class DefaultNode : INodeActionSource
     public float Max(float a, float b) => Mathf.Max(a, b);
 
     [VisualScriptingGetter(DisplayName = "四捨五入", Category = CategoryMath)]
-    public float Round(float f) => Mathf.Round(f);
+    public float Round([Label("値")] float f) => Mathf.Round(f);
 
     [VisualScriptingGetter(DisplayName = "切り捨て", Category = CategoryMath)]
-    public float Floor(float f) => Mathf.Floor(f);
+    public float Floor([Label("値")] float f) => Mathf.Floor(f);
 
     [VisualScriptingGetter(DisplayName = "切り上げ", Category = CategoryMath)]
-    public float Ceil(float f) => Mathf.Ceil(f);
+    public float Ceil([Label("値")] float f) => Mathf.Ceil(f);
 
     [VisualScriptingGetter(DisplayName = "平方根", Category = CategoryMath)]
-    public float Sqrt(float f) => Mathf.Sqrt(f);
+    public float Sqrt([Label("値")] float f) => Mathf.Sqrt(f);
 
     [VisualScriptingGetter(DisplayName = "べき乗", Category = CategoryMath)]
-    public float Pow(float f, float p) => Mathf.Pow(f, p);
+    public float Pow([Label("値")] float f, [Label("指数")] float p) => Mathf.Pow(f, p);
 
     [VisualScriptingGetter(DisplayName = "符号", Category = CategoryMath)]
-    public float Sign(float f) => Mathf.Sign(f);
+    public float Sign([Label("値")] float f) => Mathf.Sign(f);
 
     [VisualScriptingGetter(DisplayName = "値に近づける", Category = CategoryMath)]
-    public float MoveTowards(float current, float target, float maxDelta) => Mathf.MoveTowards(current, target, maxDelta);
+    public float MoveTowards([Label("現在値")] float current, [Label("目標値")] float target, [Label("最大変化量")] float maxDelta) => Mathf.MoveTowards(current, target, maxDelta);
 
     [VisualScriptingGetter(DisplayName = "==", Category = CategoryCompare)]
     public bool Equal(float a, float b) => a == b;
@@ -103,7 +103,7 @@ public class DefaultNode : INodeActionSource
     #region RigidBody
 
     [VisualScriptingGetter(DisplayName = "Rigidbody取得", Category = CategoryPhysics)]
-    public Rigidbody GetRigidBody(GameObject go) => go.GetComponent<Rigidbody>();
+    public Rigidbody GetRigidBody([Label("オブジェクト")] GameObject go) => go.GetComponent<Rigidbody>();
 
 
     [VisualScriptingGetter(DisplayName = "速さ取得", Category = CategoryPhysics)]
@@ -114,36 +114,36 @@ public class DefaultNode : INodeActionSource
     #region Collision
 
     [VisualScriptingGetter(DisplayName = "接地判定", Category = CategoryPhysics)]
-    public bool IsGrounded(GameObject go, float rayDistance) => Physics.Raycast(go.transform.position, Vector3.down, rayDistance);
+    public bool IsGrounded([Label("オブジェクト")] GameObject go, [Label("レイの長さ")] float rayDistance) => Physics.Raycast(go.transform.position, Vector3.down, rayDistance);
 
     #endregion
 
     #region Animator
 
     [VisualScriptingGetter(DisplayName = "Animator取得", Category = CategoryAnimator)]
-    public Animator GetAnimator(GameObject go) => go.GetComponent<Animator>();
+    public Animator GetAnimator([Label("オブジェクト")] GameObject go) => go.GetComponent<Animator>();
 
     [VisualScriptingAction(DisplayName = "アニメーションパラメーター(Float)を設定", Category = CategoryAnimator)]
-    public void SetFloat(Animator animator, string name, float value) => animator.SetFloat(name, value);
+    public void SetFloat([Label("Animator")] Animator animator, [Label("パラメーター名")] string name, [Label("値")] float value) => animator.SetFloat(name, value);
 
     [VisualScriptingAction(DisplayName = "アニメーションパラメーター(Int)を設定", Category = CategoryAnimator)]
-    public void SetInteger(Animator animator, string name, int value) => animator.SetInteger(name, value);
+    public void SetInteger([Label("Animator")] Animator animator, [Label("パラメーター名")] string name, [Label("値")] int value) => animator.SetInteger(name, value);
 
     [VisualScriptingAction(DisplayName = "アニメーションパラメーター(Bool)を設定", Category = CategoryAnimator)]
-    public void SetBool(Animator animator, string name, bool value) => animator.SetBool(name, value);
+    public void SetBool([Label("Animator")] Animator animator, [Label("パラメーター名")] string name, [Label("値")] bool value) => animator.SetBool(name, value);
 
     [VisualScriptingAction(DisplayName = "アニメーションパラメーター(Trigger)を実行", Category = CategoryAnimator)]
-    public void SetTrigger(Animator animator, string name) => animator.SetTrigger(name);
+    public void SetTrigger([Label("Animator")] Animator animator, [Label("パラメーター名")] string name) => animator.SetTrigger(name);
 
     #endregion
 
     #region GameObject
 
     [VisualScriptingGetter(DisplayName = "名前で検索", Category = CategoryObject)]
-    public GameObject Find(string name) => GameObject.Find(name);
+    public GameObject Find([Label("名前")] string name) => GameObject.Find(name);
 
     [VisualScriptingGetter(DisplayName = "タグで検索", Category = CategoryObject)]
-    public GameObject FindWithTag(string tag) => GameObject.FindWithTag(tag);
+    public GameObject FindWithTag([Label("タグ")] string tag) => GameObject.FindWithTag(tag);
 
     #endregion
 
@@ -157,14 +157,14 @@ public class DefaultNode : INodeActionSource
     #region Debug
 
     [VisualScriptingAction(DisplayName = "ログ出力", Category = CategoryDebug)]
-    public void _Debug(string Value) => Debug.Log(Value);
+    public void _Debug([Label("メッセージ")] string Value) => Debug.Log(Value);
 
     #endregion
 
     #region Condition
 
     [VisualScriptingCondition(DisplayName = "もし〜なら", Category = CategoryBranch)]
-    public ConditionParameter IF(bool condition)
+    public ConditionParameter IF([Label("条件")] bool condition)
     {
         if(condition) return ConditionParameter.True;
         else return ConditionParameter.False;
@@ -175,13 +175,13 @@ public class DefaultNode : INodeActionSource
     #region Convert
 
     [VisualScriptingGetter(DisplayName = "数値→文字列", Category = CategoryConvert)]
-    public string FloatToString(float value) => value.ToString();
+    public string FloatToString([Label("値")] float value) => value.ToString();
 
     [VisualScriptingGetter(DisplayName = "整数→文字列", Category = CategoryConvert)]
-    public string IntToString(int value) => value.ToString();
+    public string IntToString([Label("値")] int value) => value.ToString();
 
     [VisualScriptingGetter(DisplayName = "真偽値→文字列", Category = CategoryConvert)]
-    public string BoolToString(bool value) => value.ToString();
+    public string BoolToString([Label("値")] bool value) => value.ToString();
 
     #endregion
 

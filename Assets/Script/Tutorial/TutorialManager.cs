@@ -16,63 +16,63 @@ using MyTween;
 public class TutorialNovelData
 {
     [Header("最初のやつ")]
-    public NovelGameSettings a;
+    [Label("最初の会話")] public NovelGameSettings a;
 
     [Header("レスだ抜き解説２")]
-    public NovelGameSettings c;
+    [Label("解説2")] public NovelGameSettings c;
 
     [Header("レスだぬきブちぎれ")]
-    public NovelGameSettings d;
+    [Label("ブチギレ")] public NovelGameSettings d;
 
     [Header("レスだ抜きほめちぎり")]
-    public NovelGameSettings e;
+    [Label("褒めちぎり")] public NovelGameSettings e;
 
 
     [Header("やり発射前")]
-    public NovelGameSettings before;
+    [Label("やり発射前")] public NovelGameSettings before;
 
     [Header("やり発射あと")]
-    public NovelGameSettings After;
+    [Label("やり発射後")] public NovelGameSettings After;
 }
 
 public class TutorialManager : MonoBehaviour
 {
     [Header("会話手順")]
-    [SerializeField] private TutorialNovelData tutorealData;
+    [SerializeField, Label("会話データ")] private TutorialNovelData tutorealData;
 
     [Header("会話パート用NovelEventManager")]
-    [SerializeField] private NovelEventManager novelEventManager;
+    [SerializeField, Label("会話マネージャー")] private NovelEventManager novelEventManager;
 
     [Header("敵の文字表示・制限時間管理")]
-    [SerializeField] private TextScaleAnimation textObject;
+    [SerializeField, Label("敵の文字表示")] private TextScaleAnimation textObject;
 
     [Header("反論組み立て用テキスト")]
-    [SerializeField] private Image sentenceText;
+    [SerializeField, Label("反論組み立て画像")] private Image sentenceText;
 
     [Header("カード表示用テキスト(選んだ順に入る)")]
     [SerializeField] private List<TextMeshProUGUI> sentenceSlots;
 
     [Header("単語選択用マウスカーソル")]
-    [SerializeField] private MouseControlBase mouse;
+    [SerializeField, Label("マウスカーソル")] private MouseControlBase mouse;
 
     [Header("正解用WordAssets")]
-    [SerializeField] private WordAsset Answer_1;
+    [SerializeField, Label("正解1")] private WordAsset Answer_1;
 
     [Header("正解用WordAssets")]
-    [SerializeField] private WordAsset Answer_2;
+    [SerializeField, Label("正解2")] private WordAsset Answer_2;
 
     [Header("トーン♡")]
-    [SerializeField] private Image t1;
+    [SerializeField, Label("トーン画像")] private Image t1;
 
     [Header("クリア文字フェード表示用")]
-    [SerializeField] private TextMeshProUGUI crossfadeTextTo;
-    [SerializeField] private float crossfadeDuration = 0.5f;
+    [SerializeField, Label("フェード先テキスト")] private TextMeshProUGUI crossfadeTextTo;
+    [SerializeField, Label("フェード時間(秒)")] private float crossfadeDuration = 0.5f;
 
     [Header("クリア文字表示(Answer_2 正解時)")]
-    [SerializeField] private string clearTextAnswer2;
+    [SerializeField, Label("クリア文字")] private string clearTextAnswer2;
 
     [Header("後アニメーション(再生タイミングはPlayPostAnimation()呼び出し側で指定)")]
-    [SerializeField] private DataSequence postAnimation;
+    [SerializeField, Label("後アニメーション")] private DataSequence postAnimation;
 
     private NovelAnimationManager animationManager;
 

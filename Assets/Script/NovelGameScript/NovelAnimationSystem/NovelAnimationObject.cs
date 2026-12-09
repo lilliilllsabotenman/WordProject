@@ -4,7 +4,7 @@ using UnityEngine;
 public class NovelAnimationObject : MonoBehaviour
 {
     [Header("アニメーションキー")]
-    public AnimationKey key;
+    [Label("アニメーションキー")] public AnimationKey key;
     private Animator animator;
 
     private void Awake()

@@ -27,6 +27,7 @@ namespace NVSEditor
         private class ParamSlot
         {
             public string Key;
+            public string Label;
             public VisualElement ValueContainer;
             public DialoguePreview Preview;
 
@@ -113,6 +114,7 @@ namespace NVSEditor
             ParamSlot slot = new ParamSlot
             {
                 Key = key,
+                Label = param.Label,
                 ValueContainer = new VisualElement(),
                 HasRange = param.HasRange,
                 RangeMin = param.RangeMin,
@@ -180,13 +182,13 @@ namespace NVSEditor
                 if (slot.HasRange && valueProp.propertyType == SerializedPropertyType.Float)
                 {
                     // 範囲付きのfloatは、数値入力付きのスライダーにする
-                    Slider slider = new Slider(slot.Key, slot.RangeMin, slot.RangeMax) { showInputField = true };
+                    Slider slider = new Slider(slot.Label, slot.RangeMin, slot.RangeMax) { showInputField = true };
                     slider.BindProperty(valueProp);
                     slot.ValueContainer.Add(slider);
                     continue;
                 }
 
-                PropertyField field = new PropertyField(valueProp, slot.Key);
+                PropertyField field = new PropertyField(valueProp, slot.Label);
                 field.Bind(serializedGraph);
                 slot.ValueContainer.Add(field);
 

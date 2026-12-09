@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 public class ImageAlphaWaveAnimation : MonoBehaviour
 {
-    [SerializeField]
+    [SerializeField, Label("点滅の速さ")]
     private float speed = 2f;
 
     private Image image;

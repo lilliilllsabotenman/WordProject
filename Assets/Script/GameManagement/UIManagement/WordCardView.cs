@@ -4,8 +4,8 @@ using TMPro;
 
 public class WordCardView : MonoBehaviour
 {
-    [SerializeField] private Image background;
-    [SerializeField] private TextMeshProUGUI label;
+    [SerializeField, Label("背景")] private Image background;
+    [SerializeField, Label("文字")] private TextMeshProUGUI label;
 
     private float baseFontSize = 24f;
     private float minFontSize = 24f;

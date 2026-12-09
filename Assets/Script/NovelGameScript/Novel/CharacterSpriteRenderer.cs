@@ -3,9 +3,9 @@ using UnityEngine.UI;
 
 public class CharacterSpriteRenderer : MonoBehaviour
 {
-    [SerializeField] private CharacterKey characterKey;
-    [SerializeField] private SpriteRenderer spriteRenderer;
-    [SerializeField] private Image image;
+    [SerializeField, Label("キャラクター")] private CharacterKey characterKey;
+    [SerializeField, Label("表示先(SpriteRenderer)")] private SpriteRenderer spriteRenderer;
+    [SerializeField, Label("表示先(Image)")] private Image image;
 
     public CharacterKey GetCharacterKey()
     {

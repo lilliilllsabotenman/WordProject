@@ -11,38 +11,38 @@ using MyTween;
 public class NovelEventManager : MonoBehaviour
 {
     [Header("イベントグラフ(Novel Event Editorで作成)")]
-    [SerializeField] private VisualScriptingGraphData eventGraph;
+    [SerializeField, Label("イベントグラフ")] private VisualScriptingGraphData eventGraph;
 
     [Header("共通表示設定")]
-    [SerializeField] private NovelResourceSettings commonResourceSettings;
+    [SerializeField, Label("共通表示設定")] private NovelResourceSettings commonResourceSettings;
 
     [Header("CharacterKey変換DB")]
-    [SerializeField] private CharacterKeyDatabase characterKeyDatabase;
+    [SerializeField, Label("キャラクターDB")] private CharacterKeyDatabase characterKeyDatabase;
 
     [Header("ナレーション用")]
-    [SerializeField] private TMPro.TextMeshProUGUI NarrationText;
+    [SerializeField, Label("ナレーション文")] private TMPro.TextMeshProUGUI NarrationText;
 
     [Header("キャラ会話用")]
-    [SerializeField] private TMPro.TextMeshProUGUI CharacterDialogueText;
+    [SerializeField, Label("会話文")] private TMPro.TextMeshProUGUI CharacterDialogueText;
 
     [Header("キャラ名表示(未使用なら未設定でOK)")]
-    [SerializeField] private TMPro.TextMeshProUGUI CharacterNamePlate;
+    [SerializeField, Label("名前欄")] private TMPro.TextMeshProUGUI CharacterNamePlate;
 
     [Header("BGM/SE再生用ハブ")]
-    [SerializeField] private SoundHub soundHub;
+    [SerializeField, Label("サウンドハブ")] private SoundHub soundHub;
 
     [Header("BGM音量上限(クロスフェード時にこの値を超えない)")]
-    [SerializeField, Range(0f, 1f)] private float bgmVolumeCap = 1f;
+    [SerializeField, Label("BGM音量上限"), Range(0f, 1f)] private float bgmVolumeCap = 1f;
 
     [Header("終わった後に進むシーン")]
-    [SerializeField] private string SceneName;
+    [SerializeField, Label("次のシーン名")] private string SceneName;
 
     [Header("早送り設定")]
-    [SerializeField] private KeyCode fastForwardKey = KeyCode.LeftControl;
-    [SerializeField] [Range(0f, 0.5f)] private float fastForwardTypingSpeed = 0f;
+    [SerializeField, Label("早送りキー")] private KeyCode fastForwardKey = KeyCode.LeftControl;
+    [SerializeField, Label("早送り時の文字送り間隔")] [Range(0f, 0.5f)] private float fastForwardTypingSpeed = 0f;
 
     [Header("マウスポインタ")]
-    [SerializeField] private MouseControlBase mouse;
+    [SerializeField, Label("マウスカーソル")] private MouseControlBase mouse;
 
     private TextDialogueOption textOption;
     private SpriteDictionary spriteDictionary;

@@ -4,7 +4,7 @@ using UnityEngine;
 public class MouseControlUI : MouseControlBase
 {
     [Header("追従先Canvas")]
-    [SerializeField] private Canvas canvas;
+    [SerializeField, Label("追従先Canvas")] private Canvas canvas;
 
     private RectTransform rectTransform;
     private RectTransform canvasRectTransform;
