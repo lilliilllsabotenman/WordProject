@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class SentenceText : MonoBehaviour
 {
-    [SerializeField] private TextMeshProUGUI sentenceText;
+    [SerializeField, Label("文のテキスト")] private TextMeshProUGUI sentenceText;
 
     private SentenceTemplate currentTemplate;
     private WordSlotState currentState;

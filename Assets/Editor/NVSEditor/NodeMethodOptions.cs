@@ -11,6 +11,10 @@ namespace NVSEditor
         public string Name;
         public Type Type;
 
+        // 入力欄に出す表示名。[Label]が付いていればその文字列、無ければ引数名。
+        // ポート名(配線の保存に使う識別子)はNameのままで、これは表示にだけ使う。
+        public string Label;
+
         // 引数の既定値(C#の省略可能引数)。無ければnull。ノードを新しく置いたときの入力欄の初期値になる。
         public object DefaultValue;
 
@@ -93,10 +97,12 @@ namespace NVSEditor
         private static MethodParamInfo ToParamInfo(ParameterInfo p)
         {
             ParamRangeAttribute range = p.GetCustomAttribute<ParamRangeAttribute>();
+            string label = p.GetCustomAttribute<LabelAttribute>()?.text;
             return new MethodParamInfo
             {
                 Name = p.Name,
                 Type = p.ParameterType,
+                Label = string.IsNullOrEmpty(label) ? p.Name : label,
                 DefaultValue = p.HasDefaultValue ? p.DefaultValue : null,
                 ShowDialoguePreview = p.GetCustomAttribute<DialogueCsvAttribute>() != null,
                 HasRange = range != null,

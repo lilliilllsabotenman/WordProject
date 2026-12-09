@@ -7,9 +7,9 @@ using System;
 public abstract class MouseControlBase : MonoBehaviour
 {
     [Header("Input Filter")]
-    public LayerMask wordLayer;
+    [Label("単語のレイヤー")] public LayerMask wordLayer;
 
-    public bool IsControll = true;//API化必須
+    [Label("操作を受け付ける")] public bool IsControll = true;//API化必須
     private event Action<WordAsset> PushWordAsset;
 
     private void Update()

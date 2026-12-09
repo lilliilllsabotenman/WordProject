@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class ExplodeTest : MonoBehaviour
 {
-    public float explosionForce = 50f;
+    [Label("爆発の強さ")] public float explosionForce = 50f;
 
     private Explodable explodable;
 

@@ -3,10 +3,10 @@ using System;
 
 public class TextScaleAnimation : MonoBehaviour
 {
-    [SerializeField]
+    [SerializeField, Label("拡縮の幅")]
     private float amplitude = 0.2f;
 
-    [SerializeField]
+    [SerializeField, Label("拡縮の速さ")]
     private float speed = 3f;
 
     private Vector3 baseScale;

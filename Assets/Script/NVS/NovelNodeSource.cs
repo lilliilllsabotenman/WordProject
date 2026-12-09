@@ -49,7 +49,10 @@ public class NovelNodeSource : DefaultNode
     // 引数の既定値は、ノードを新しく置いたときの入力欄の初期値になる。
 
     [VisualScriptingAction(DisplayName = "会話を再生", Category = CategoryDialogue)]
-    public Task PlayDialogue(DialogueType dialogueType, [DialogueCsv] TextAsset dialogueCSV, Color textColor)
+    public Task PlayDialogue(
+        [Label("会話の種類")] DialogueType dialogueType,
+        [Label("会話CSV"), DialogueCsv] TextAsset dialogueCSV,
+        [Label("文字色")] Color textColor)
     {
         return _manager.PlayAsync(dialogueType, dialogueCSV, textColor);
     }
@@ -59,7 +62,10 @@ public class NovelNodeSource : DefaultNode
     #region 演出
 
     [VisualScriptingAction(DisplayName = "アニメーションを再生", Category = CategoryEffect)]
-    public Task PlayAnimation(AnimationKey animationKey, AnimationClip animationClip, bool preserveFinalState = true)
+    public Task PlayAnimation(
+        [Label("対象")] AnimationKey animationKey,
+        [Label("アニメーション")] AnimationClip animationClip,
+        [Label("最後の状態を保つ")] bool preserveFinalState = true)
     {
         return _manager.PlayAnimationAsync(animationKey, animationClip, preserveFinalState);
     }
@@ -70,7 +76,12 @@ public class NovelNodeSource : DefaultNode
 
     // 完了を待たずに次のノードへ進む(BGMを鳴らしたまま会話を続けるため)。
     [VisualScriptingAction(DisplayName = "サウンドを再生", Category = CategorySound)]
-    public void PlaySound(SoundType type, AudioClip audioClip, [ParamRange(0f, 1f)] float volume = 1f, float fadeDuration = 1f, float delay = 0f)
+    public void PlaySound(
+        [Label("種類")] SoundType type,
+        [Label("音声")] AudioClip audioClip,
+        [Label("音量"), ParamRange(0f, 1f)] float volume = 1f,
+        [Label("フェード時間(秒)")] float fadeDuration = 1f,
+        [Label("遅延(秒)")] float delay = 0f)
     {
         _manager.PlaySound(type, audioClip, volume, fadeDuration, delay);
     }
@@ -80,14 +91,14 @@ public class NovelNodeSource : DefaultNode
     #region 進行
 
     [VisualScriptingAction(DisplayName = "待機(秒)", Category = CategoryFlow)]
-    public async Task Wait(float seconds)
+    public async Task Wait([Label("秒数")] float seconds)
     {
         if (seconds <= 0f) return;
         await Awaitable.WaitForSecondsAsync(seconds);
     }
 
     [VisualScriptingAction(DisplayName = "シーン遷移", Category = CategoryFlow)]
-    public void LoadScene(string sceneName)
+    public void LoadScene([Label("シーン名")] string sceneName)
     {
         _manager.LoadScene(sceneName);
     }
@@ -98,7 +109,7 @@ public class NovelNodeSource : DefaultNode
 
     // TODO: フラグの保存先(ゲーム全体で共有するフラグ管理)がまだ無いため、常にFalseへ進む。
     [VisualScriptingCondition(DisplayName = "フラグで分岐", Category = CategoryBranch)]
-    public ConditionParameter BranchByFlag(string flagName)
+    public ConditionParameter BranchByFlag([Label("フラグ名")] string flagName)
     {
         Debug.LogWarning($"NovelNodeSource: 「フラグで分岐」は未実装です(flag={flagName})。Falseへ進みます。");
         return ConditionParameter.False;

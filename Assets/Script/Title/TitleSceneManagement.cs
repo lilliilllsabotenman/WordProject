@@ -8,19 +8,19 @@ using MyTween;
 public class TitleSceneManagement : MonoBehaviour
 {
     [Header("タイトルシーン設定")]
-    [SerializeField] private TitleSceneData titleSceneData;
+    [SerializeField, Label("タイトル設定")] private TitleSceneData titleSceneData;
 
     [Header("文字スロット")]
-    [SerializeField] private Transform wordContainer;
+    [SerializeField, Label("単語カードの親")] private Transform wordContainer;
 
     [Header("カード表示用テキスト(選んだ順に入る)")]
     [SerializeField] private List<TextMeshProUGUI> sentenceSlots;
 
     [Header("マウスオブジェクト")]
-    [SerializeField] private MouseControlBase mosue;
+    [SerializeField, Label("マウスカーソル")] private MouseControlBase mosue;
 
     [Header("判定後、次の処理までの間")]
-    [SerializeField] private float judgeDelay = 0.5f;
+    [SerializeField, Label("判定後の待ち時間(秒)")] private float judgeDelay = 0.5f;
 
     private SentenceJudgement Judgement = new();
     private WordSlot wordSlot;

@@ -4,44 +4,44 @@ using UnityEngine;
 public class GameManagement : MonoBehaviour
 {
     [Header("ゲーム全体の進行データ")]
-    [SerializeField] private GameSequenceData gameData;
+    [SerializeField, Label("進行データ")] private GameSequenceData gameData;
 
     [Header("会話パート用NovelEventManager")]
-    [SerializeField] private NovelEventManager novelEventManager;
+    [SerializeField, Label("会話マネージャー")] private NovelEventManager novelEventManager;
 
     [Header("敵の文字表示・制限時間管理(ラウンド毎にAnchor位置へ生成するプレハブ)")]
-    [SerializeField] private TextScaleAnimation textPrefab;
-    [SerializeField] private Transform textAnchor;
+    [SerializeField, Label("文字表示プレハブ")] private TextScaleAnimation textPrefab;
+    [SerializeField, Label("文字表示の生成位置")] private Transform textAnchor;
 
     [Header("敵のスプライト表示")]
-    [SerializeField] private SpriteRenderer enemySprite;
+    [SerializeField, Label("敵スプライト")] private SpriteRenderer enemySprite;
 
     [Header("反論組み立てカード")]
-    [SerializeField] private Transform wordContainer;
-    [SerializeField] private Transform sentenceLayoutAnchor;
+    [SerializeField, Label("単語カードの親")] private Transform wordContainer;
+    [SerializeField, Label("文の配置位置")] private Transform sentenceLayoutAnchor;
 
     [Header("プレイヤーライフ管理")]
-    [SerializeField] private LifeManager lifeManager;
+    [SerializeField, Label("ライフ管理")] private LifeManager lifeManager;
 
     [Header("単語選択用マウスカーソル")]
-    [SerializeField] private MouseControlBase mouse;
+    [SerializeField, Label("マウスカーソル")] private MouseControlBase mouse;
 
     [Header("BGM/SE再生用ハブ")]
-    [SerializeField] private SoundHub soundHub;
+    [SerializeField, Label("サウンドハブ")] private SoundHub soundHub;
 
     [Header("バトルBGM音量上限(クロスフェード時にこの値を超えない)")]
-    [SerializeField, Range(0f, 1f)] private float battleBgmVolumeCap = 1f;
+    [SerializeField, Label("BGM音量上限"), Range(0f, 1f)] private float battleBgmVolumeCap = 1f;
 
     [Header("クリア文字表示用")]
-    [SerializeField] private TMPro.TextMeshProUGUI ClearText;
+    [SerializeField, Label("クリア文字")] private TMPro.TextMeshProUGUI ClearText;
 
     [Header("正解/不正解の判定後、次の処理までの間")]
-    [SerializeField] private float judgeDelay = 0.5f;
+    [SerializeField, Label("判定後の待ち時間(秒)")] private float judgeDelay = 0.5f;
 
     [Header("判定SE")]
-    [SerializeField] private SoundData completeSE;
-    [SerializeField] private SoundData successSE;
-    [SerializeField] private SoundData failureSE;
+    [SerializeField, Label("完成SE")] private SoundData completeSE;
+    [SerializeField, Label("正解SE")] private SoundData successSE;
+    [SerializeField, Label("不正解SE")] private SoundData failureSE;
 
     private RoundManager roundManager;
     private BattleManager battleManager;

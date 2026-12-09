@@ -7,7 +7,7 @@ using TMPro;
 public class WordObject : MonoBehaviour
 {
     [Header("このUIに対応する単語データ")]
-    [SerializeField] private WordAsset wordAsset;
+    [SerializeField, Label("単語データ")] private WordAsset wordAsset;
 
     private TextMeshProUGUI displayText;
     private float amplitude = 10f;
