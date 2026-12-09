@@ -30,22 +30,33 @@ public class NovelAnimationManager
     }
 
 
-    public async Task PlayAnimation(NovelAnimationSettings anim, bool forceAutoAdvance = false)
+    public Task PlayAnimation(NovelAnimationSettings anim, bool forceAutoAdvance = false)
     {
         if (anim == null)
         {
             Debug.LogWarning("PlayAnimation: NovelAnimationSettingsが未設定です。演出をスキップします。");
+            return Task.CompletedTask;
+        }
+
+        return PlayAnimation(anim.animationKey, anim.animationClip, anim.preserveFinalState, forceAutoAdvance);
+    }
+
+    public async Task PlayAnimation(AnimationKey animationKey, AnimationClip animationClip, bool preserveFinalState, bool forceAutoAdvance = false)
+    {
+        if (animationKey == null || animationClip == null)
+        {
+            Debug.LogWarning("PlayAnimation: AnimationKeyまたはAnimationClipが未設定です。演出をスキップします。");
             return;
         }
 
-        if (!animatorData.TryGetValue(anim.animationKey, out Animator animator))
+        if (!animatorData.TryGetValue(animationKey, out Animator animator))
         {
-            Debug.LogError($"Animatorが見つかりません: {anim.animationKey}");
+            Debug.LogError($"Animatorが見つかりません: {animationKey}");
             return;
         }
         Debug.Log("ExecuteAnimation");
         Func<bool> predicate = forceAutoAdvance ? (() => true) : autoAdvancePredicate;
-        await animationExecuter.ExecuteAsync(animatorData[anim.animationKey], anim, predicate);
+        await animationExecuter.ExecuteAsync(animator, animationClip, preserveFinalState, predicate);
         AnimFinished?.Invoke();
     }
 }

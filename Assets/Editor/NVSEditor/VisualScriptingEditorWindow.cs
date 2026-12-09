@@ -47,7 +47,8 @@ namespace NVSEditor
             titleContent = new GUIContent("Novel Event");
             ConstructGraphView();
             AddToolbar();
-            OpenGraph(_graphData, askToSave: false);
+            OpenGraph(_graphData);
+            Undo.undoRedoPerformed += OnUndoRedo;
         }
 
         private void ConstructGraphView()
@@ -58,15 +59,10 @@ namespace NVSEditor
             };
             // ウィンドウ全体に広げる
             _graphView.StretchToParentSize();
-            _graphView.graphViewChanged += change =>
-            {
-                hasUnsavedChanges = true;
-                return change;
-            };
-            _graphView.NodeAdded += () => hasUnsavedChanges = true;
             rootVisualElement.Add(_graphView);
 
             _variablesPanel = new VariablesPanel();
+            _variablesPanel.Changed += _graphView.SyncSerializedObject;
             _variablesPanel.style.position = Position.Absolute;
             _variablesPanel.style.right = 0;
             _variablesPanel.style.top = 20;
@@ -104,48 +100,26 @@ namespace NVSEditor
             rootVisualElement.Add(toolbar);
         }
 
-        // グラフを切り替える。未保存の変更があれば先に保存するか確認する。
-        public void OpenGraph(VisualScriptingGraphData data, bool askToSave = true)
+        // グラフを切り替える。編集内容はその場でアセットに入っているので、切り替え前の確認は要らない。
+        public void OpenGraph(VisualScriptingGraphData data)
         {
-            if (askToSave && !ConfirmDiscardChanges())
-            {
-                // キャンセルされたら選択欄を元のグラフに戻す
-                _graphField?.SetValueWithoutNotify(_graphData);
-                return;
-            }
-
             _graphData = data;
             _graphField?.SetValueWithoutNotify(data);
-            _graphView.GraphData = data;
             _variablesPanel.SetGraphData(data);
             UpdateTargetTypeLabel();
 
-            GraphSerializer.Load(data, _graphView);
-            hasUnsavedChanges = false;
+            _graphView.Load(data);
         }
 
-        // 未保存の変更があるときに「保存/破棄/キャンセル」を聞く。続行してよければtrue。
-        private bool ConfirmDiscardChanges()
+        // Undo/Redoでアセットの中身が戻るので、表示をアセットに合わせて作り直す。
+        private void OnUndoRedo()
         {
-            if (!hasUnsavedChanges || _graphData == null) return true;
-
-            int choice = EditorUtility.DisplayDialogComplex(
-                "未保存の変更",
-                $"「{_graphData.name}」に保存されていない変更があります。保存しますか？",
-                "保存", "キャンセル", "破棄");
-
-            switch (choice)
-            {
-                case 0: return SaveGraphInternal();
-                case 2: return true;
-                default: return false;
-            }
+            if (_graphData == null) return;
+            OpenGraph(_graphData);
         }
 
         private void CreateNewGraph()
         {
-            if (!ConfirmDiscardChanges()) return;
-
             EnsureFolderExists(DefaultGraphFolder);
             string path = EditorUtility.SaveFilePanelInProject(
                 "新規グラフの作成", "NovelGraph", "asset", "グラフの保存先を選んでください", DefaultGraphFolder);
@@ -155,9 +129,10 @@ namespace NVSEditor
             AssetDatabase.CreateAsset(data, path);
             AssetDatabase.SaveAssets();
 
-            OpenGraph(data, askToSave: false);
+            OpenGraph(data);
         }
 
+        // 編集中のグラフを今すぐディスクに書き込む(プロジェクトの保存でも書き込まれる)。
         private void SaveGraph()
         {
             if (_graphData == null)
@@ -166,20 +141,7 @@ namespace NVSEditor
                 return;
             }
 
-            SaveGraphInternal();
-        }
-
-        private bool SaveGraphInternal()
-        {
-            bool saved = GraphSerializer.Save(_graphData, _graphView.nodes, _graphView.edges);
-            if (saved) hasUnsavedChanges = false;
-            return saved;
-        }
-
-        // ウィンドウを閉じるときに未保存の変更があると、Unity標準の確認ダイアログからここが呼ばれる。
-        public override void SaveChanges()
-        {
-            if (SaveGraphInternal()) base.SaveChanges();
+            GraphSerializer.Save(_graphData, _graphView.edges);
         }
 
         private void OnTargetTypeClicked()
@@ -198,6 +160,7 @@ namespace NVSEditor
             _graphData.TargetTypeName = type.AssemblyQualifiedName;
             EditorUtility.SetDirty(_graphData);
             AssetDatabase.SaveAssets();
+            _graphView.SyncSerializedObject();
 
             UpdateTargetTypeLabel();
         }
@@ -225,6 +188,8 @@ namespace NVSEditor
 
         private void OnDisable()
         {
+            Undo.undoRedoPerformed -= OnUndoRedo;
+
             // OnEnableで全要素(ツールバー含む)を作り直すため、ここで全部外しておく。
             rootVisualElement.Clear();
         }

@@ -23,6 +23,9 @@ namespace NVSEditor
         private VisualElement _listContainer;
         private VisualScriptingGraphData _graphData;
 
+        // 変数を追加・削除・変更してアセットを書き換えたときに呼ばれる。
+        public event Action Changed;
+
         public VariablesPanel()
         {
             style.width = 220;
@@ -145,10 +148,11 @@ namespace NVSEditor
             }
         }
 
-        private static void SaveGraphData(VisualScriptingGraphData data)
+        private void SaveGraphData(VisualScriptingGraphData data)
         {
             EditorUtility.SetDirty(data);
             AssetDatabase.SaveAssets();
+            Changed?.Invoke();
         }
     }
 }

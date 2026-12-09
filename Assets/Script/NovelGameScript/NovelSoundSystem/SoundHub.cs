@@ -27,4 +27,12 @@ public class SoundHub : MonoBehaviour, ISoundPlayer
 
         _ = soundManager.Play(sound, bgmVolumeCap);
     }
+
+    // グラフの「サウンドを再生」ノード用(設定をSoundDataではなく値で受け取る)。
+    public void Play(SoundType type, AudioClip audioClip, float volume, float fadeDuration, float delay, float bgmVolumeCap = 1f)
+    {
+        if (soundManager == null) return;
+
+        _ = soundManager.Play(type, audioClip, volume, fadeDuration, delay, bgmVolumeCap);
+    }
 }

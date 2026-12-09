@@ -1,6 +1,28 @@
 // Script/NVS/NovelNodeSource.cs
+using System;
 using System.Threading.Tasks;
+using NovelGameDialogue;
 using UnityEngine;
+
+// この引数は会話CSV。Novel Event Editorで入力欄の下に中身のプレビューを出す。
+[AttributeUsage(AttributeTargets.Parameter)]
+public class DialogueCsvAttribute : Attribute
+{
+}
+
+// float引数の範囲。Novel Event Editorで入力欄をスライダーにする([Range]は引数に付けられないため)。
+[AttributeUsage(AttributeTargets.Parameter)]
+public class ParamRangeAttribute : Attribute
+{
+    public float Min { get; }
+    public float Max { get; }
+
+    public ParamRangeAttribute(float min, float max)
+    {
+        Min = min;
+        Max = max;
+    }
+}
 
 // ノベルゲーム用のノード候補。Novel Event EditorのTargetにこのクラスを選ぶと使える。
 // 実行時はNovelEventManagerが自分自身を渡して生成し、各ノードはNovelEventManagerの再生処理を呼ぶ。
@@ -23,10 +45,13 @@ public class NovelNodeSource : DefaultNode
 
     #region 会話
 
+    // 会話・演出・サウンドの設定はノード自身が持つ(SOのアセットを作って差す必要はない)。
+    // 引数の既定値は、ノードを新しく置いたときの入力欄の初期値になる。
+
     [VisualScriptingAction(DisplayName = "会話を再生", Category = CategoryDialogue)]
-    public Task PlayDialogue(NovelGameSettings dialogue)
+    public Task PlayDialogue(DialogueType dialogueType, [DialogueCsv] TextAsset dialogueCSV, Color textColor)
     {
-        return _manager.PlayAsync(dialogue);
+        return _manager.PlayAsync(dialogueType, dialogueCSV, textColor);
     }
 
     #endregion
@@ -34,9 +59,9 @@ public class NovelNodeSource : DefaultNode
     #region 演出
 
     [VisualScriptingAction(DisplayName = "アニメーションを再生", Category = CategoryEffect)]
-    public Task PlayAnimation(NovelAnimationSettings animation)
+    public Task PlayAnimation(AnimationKey animationKey, AnimationClip animationClip, bool preserveFinalState = true)
     {
-        return _manager.PlayAnimationAsync(animation);
+        return _manager.PlayAnimationAsync(animationKey, animationClip, preserveFinalState);
     }
 
     #endregion
@@ -45,9 +70,9 @@ public class NovelNodeSource : DefaultNode
 
     // 完了を待たずに次のノードへ進む(BGMを鳴らしたまま会話を続けるため)。
     [VisualScriptingAction(DisplayName = "サウンドを再生", Category = CategorySound)]
-    public void PlaySound(SoundData sound)
+    public void PlaySound(SoundType type, AudioClip audioClip, [ParamRange(0f, 1f)] float volume = 1f, float fadeDuration = 1f, float delay = 0f)
     {
-        _manager.PlaySound(sound);
+        _manager.PlaySound(type, audioClip, volume, fadeDuration, delay);
     }
 
     #endregion

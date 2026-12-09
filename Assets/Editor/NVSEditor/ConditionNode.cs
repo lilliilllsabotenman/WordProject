@@ -7,33 +7,18 @@ namespace NVSEditor
 {
     public class ConditionNode : BaseNode
     {
-        private string _conditionKey;
+        public string ConditionKey { get; }
 
-        public string ConditionKey
+        public ConditionNode(ConditionNodeData data, List<MethodParamInfo> param, string displayName)
+            : base(data, ChooseTitle(displayName, data.MethodKey, "Condition"))
         {
-            get { return _conditionKey; }
-            set
-            {
-                _conditionKey = value;
-                if (!string.IsNullOrEmpty(value)) title = value;
-            }
-        }
+            ConditionKey = data.MethodKey;
 
-        public ConditionNode() : this(null)
-        {
-        }
-
-        public ConditionNode(string initialMethodName, List<MethodParamInfo> param = null, List<NodeParamEntry> savedParams = null, string displayName = null) : base("Condition")
-        {
             inputContainer.Add(CreateExecPort(Direction.Input, Port.Capacity.Multi));
 
-            if (param != null)
+            foreach (MethodParamInfo p in param)
             {
-                foreach (MethodParamInfo p in param)
-                {
-                    NodeParamEntry saved = savedParams?.Find(e => e.Key == p.Name);
-                    AddInput(p.Name, p.Type, saved);
-                }
+                AddInput(data, p);
             }
 
             // ConditionParameterの値ごとに出力ポートを生成
@@ -43,9 +28,6 @@ namespace NVSEditor
                 port.portName = value.ToString();
                 outputContainer.Add(port);
             }
-
-            ConditionKey = initialMethodName;
-            if (!string.IsNullOrEmpty(displayName)) title = displayName;
 
             RefreshExpandedState();
             RefreshPorts();

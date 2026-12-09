@@ -13,11 +13,6 @@ public class NovelEventManager : MonoBehaviour
     [Header("イベントグラフ(Novel Event Editorで作成)")]
     [SerializeField] private VisualScriptingGraphData eventGraph;
 
-    // TODO: 旧形式。全シーンのグラフ変換を確認したら削除する。
-    // 再生には使わない(Tools/Novel Event/旧リストをグラフに変換 の読み取り元としてだけ残している)。
-    [Header("旧: 会話データ設定(変換用・再生されません)")]
-    [SerializeField] private List<NovelGameData> novelGameSettings;
-
     [Header("共通表示設定")]
     [SerializeField] private NovelResourceSettings commonResourceSettings;
 
@@ -38,8 +33,6 @@ public class NovelEventManager : MonoBehaviour
 
     [Header("BGM音量上限(クロスフェード時にこの値を超えない)")]
     [SerializeField, Range(0f, 1f)] private float bgmVolumeCap = 1f;
-
-    public bool isEvent;
 
     [Header("終わった後に進むシーン")]
     [SerializeField] private string SceneName;
@@ -164,7 +157,6 @@ public class NovelEventManager : MonoBehaviour
             UnityEngine.Object.FindObjectsByType<NovelAnimationObject>(FindObjectsSortMode.None),
             () => mExecuter != null && mExecuter.IsSkip);
 
-        if(isEvent) return;
         _ = Novel();
     }
 
@@ -175,6 +167,11 @@ public class NovelEventManager : MonoBehaviour
         if (setting == null)
             return;
 
+        await PlayAsync(setting.dialogueType, setting.DialogueCSV, setting.textColor);
+    }
+
+    public async Task PlayAsync(DialogueType dialogueType, TextAsset dialogueCSV, Color textColor)
+    {
         if (!EnsureTextOptionForPlay())
         {
             Debug.LogError("NovelEventManager: text option is not configured for Play().");
@@ -182,7 +179,7 @@ public class NovelEventManager : MonoBehaviour
         }
 
         textOption.dialogueText =
-            setting.dialogueType switch
+            dialogueType switch
             {
                 DialogueType.Narration => NarrationText,
                 DialogueType.Talk => CharacterDialogueText,
@@ -195,13 +192,13 @@ public class NovelEventManager : MonoBehaviour
             return;
         }
 
-        textOption.dialogueText.color = setting.textColor;
+        textOption.dialogueText.color = textColor;
 
         IsPlaying = true;
 
         List<DialogueData> dialogueData =
             DialogueCSVLoader.LoadCSV(
-                setting.DialogueCSV,
+                dialogueCSV,
                 characterKeyDatabase);
 
         dialogueCts = new CancellationTokenSource();
@@ -249,17 +246,17 @@ public class NovelEventManager : MonoBehaviour
 
 #region グラフのノードから呼ばれる再生処理(NovelNodeSource)
 
-    public Task PlayAnimationAsync(NovelAnimationSettings anim)
+    public Task PlayAnimationAsync(AnimationKey animationKey, AnimationClip animationClip, bool preserveFinalState)
     {
-        if (anim == null || animationManager == null) return Task.CompletedTask;
-        return animationManager.PlayAnimation(anim);
+        if (animationManager == null) return Task.CompletedTask;
+        return animationManager.PlayAnimation(animationKey, animationClip, preserveFinalState);
     }
 
-    // 旧リスト再生と同じく、完了を待たない(BGMは鳴らし続けるため)。
-    public void PlaySound(SoundData sound)
+    // 完了を待たない(BGMは鳴らし続けるため)。
+    public void PlaySound(SoundType type, AudioClip audioClip, float volume, float fadeDuration, float delay)
     {
-        if (sound == null || soundHub == null) return;
-        soundHub.Play(sound, bgmVolumeCap);
+        if (soundHub == null) return;
+        soundHub.Play(type, audioClip, volume, fadeDuration, delay, bgmVolumeCap);
     }
 
     public void LoadScene(string sceneName)
@@ -335,10 +332,6 @@ public class NovelEventManager : MonoBehaviour
             {
                 Debug.LogException(e, this);
             }
-        }
-        else if (novelGameSettings != null && novelGameSettings.Exists(s => s != null))
-        {
-            Debug.LogWarning($"{name}: イベントグラフが未設定です。旧リストは再生されません(Tools/Novel Event/旧リストをグラフに変換 で変換してください)。", this);
         }
 
         if(mouse != null)

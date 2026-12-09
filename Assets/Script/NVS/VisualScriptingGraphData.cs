@@ -10,6 +10,7 @@ public abstract class ParamValue
 {
     public abstract Type ValueType { get; }
     public abstract object Get();
+    public abstract void Set(object newValue);
 }
 
 [Serializable]
@@ -19,6 +20,7 @@ public class ParamValue<T> : ParamValue
 
     public override Type ValueType => typeof(T);
     public override object Get() => value;
+    public override void Set(object newValue) => value = (T)newValue;
 }
 
 [Serializable]

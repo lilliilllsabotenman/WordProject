@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace NVSEditor
 {
-    // 会話ノード(NovelGameSettings引数)の下に、会話タイプ・行数・先頭のセリフを表示する。
+    // 会話ノードの会話CSV([DialogueCsv]引数)の下に、ファイル名・行数・先頭のセリフを表示する。
     // 実行時と同じDialogueCSVLoaderで読むので、実際に表示される内容がそのまま見える。
     public class DialoguePreview : VisualElement
     {
@@ -27,18 +27,17 @@ namespace NVSEditor
             Add(_label);
         }
 
-        public void SetSettings(NovelGameSettings settings)
+        public void SetCsv(TextAsset csv)
         {
-            _label.text = BuildText(settings);
+            _label.text = BuildText(csv);
         }
 
-        private static string BuildText(NovelGameSettings settings)
+        private static string BuildText(TextAsset csv)
         {
-            if (settings == null) return "(会話データ未選択)";
-            if (settings.DialogueCSV == null) return $"{settings.dialogueType} / CSV未設定";
+            if (csv == null) return "(会話CSV未設定)";
 
-            List<DialogueData> lines = DialogueCSVLoader.LoadCSV(settings.DialogueCSV, null);
-            string header = $"{settings.dialogueType} / {settings.DialogueCSV.name} / {lines.Count}行";
+            List<DialogueData> lines = DialogueCSVLoader.LoadCSV(csv, null);
+            string header = $"{csv.name} / {lines.Count}行";
             if (lines.Count == 0) return header;
 
             DialogueData first = lines[0];

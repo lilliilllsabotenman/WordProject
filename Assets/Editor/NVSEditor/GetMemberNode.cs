@@ -5,11 +5,11 @@ namespace NVSEditor
 {
     public class GetMemberNode : BaseNode
     {
-        public string MemberName;
+        public string MemberName { get; }
 
-        public GetMemberNode(string memberName, Type portType) : base(memberName + " を取得")
+        public GetMemberNode(GetMemberNodeData data, Type portType) : base(data, data.MemberName + " を取得")
         {
-            MemberName = memberName;
+            MemberName = data.MemberName;
             AddOutput("Value", portType ?? typeof(object));
 
             RefreshExpandedState();

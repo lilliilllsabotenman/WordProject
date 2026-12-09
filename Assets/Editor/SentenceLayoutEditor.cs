@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEditor;
 using TMPro;
 
@@ -36,7 +36,7 @@ public class SentenceLayoutEditor : EditorWindow
         if (!asset) return false;
 
         SentenceLayoutEditor window = GetWindow<SentenceLayoutEditor>("Sentence Layout Editor");
-        window.data = asset;
+        window.data = asset;    
         window.Repaint();
         return true; // Unity デフォルトの Inspector 表示をキャンセル
     }

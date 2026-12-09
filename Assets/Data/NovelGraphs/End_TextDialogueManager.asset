@@ -75,9 +75,21 @@ MonoBehaviour:
           width: 0
           height: 0
         Params:
-        - Key: sound
+        - Key: type
           Value:
-            rid: 4064563580686565459
+            rid: 4064563737480659130
+        - Key: audioClip
+          Value:
+            rid: 4064563737480659131
+        - Key: volume
+          Value:
+            rid: 4064563737480659132
+        - Key: fadeDuration
+          Value:
+            rid: 4064563737480659133
+        - Key: delay
+          Value:
+            rid: 4064563737480659134
         MethodKey: PlaySound
     - rid: 4064563580686565454
       type: {class: ActionNodeData, ns: , asm: Assembly-CSharp}
@@ -91,9 +103,15 @@ MonoBehaviour:
           width: 0
           height: 0
         Params:
-        - Key: dialogue
+        - Key: dialogueType
           Value:
-            rid: 4064563580686565460
+            rid: 4064563737480659135
+        - Key: dialogueCSV
+          Value:
+            rid: 4064563737480659136
+        - Key: textColor
+          Value:
+            rid: 4064563737480659137
         MethodKey: PlayDialogue
     - rid: 4064563580686565455
       type: {class: ActionNodeData, ns: , asm: Assembly-CSharp}
@@ -107,9 +125,15 @@ MonoBehaviour:
           width: 0
           height: 0
         Params:
-        - Key: dialogue
+        - Key: dialogueType
           Value:
-            rid: 4064563580686565461
+            rid: 4064563737480659138
+        - Key: dialogueCSV
+          Value:
+            rid: 4064563737480659139
+        - Key: textColor
+          Value:
+            rid: 4064563737480659140
         MethodKey: PlayDialogue
     - rid: 4064563580686565456
       type: {class: ActionNodeData, ns: , asm: Assembly-CSharp}
@@ -123,9 +147,15 @@ MonoBehaviour:
           width: 0
           height: 0
         Params:
-        - Key: animation
+        - Key: animationKey
           Value:
-            rid: 4064563580686565462
+            rid: 4064563737480659141
+        - Key: animationClip
+          Value:
+            rid: 4064563737480659142
+        - Key: preserveFinalState
+          Value:
+            rid: 4064563737480659143
         MethodKey: PlayAnimation
     - rid: 4064563580686565457
       type: {class: ActionNodeData, ns: , asm: Assembly-CSharp}
@@ -139,9 +169,15 @@ MonoBehaviour:
           width: 0
           height: 0
         Params:
-        - Key: dialogue
+        - Key: dialogueType
           Value:
-            rid: 4064563580686565463
+            rid: 4064563737480659144
+        - Key: dialogueCSV
+          Value:
+            rid: 4064563737480659145
+        - Key: textColor
+          Value:
+            rid: 4064563737480659146
         MethodKey: PlayDialogue
     - rid: 4064563580686565458
       type: {class: ActionNodeData, ns: , asm: Assembly-CSharp}
@@ -155,31 +191,93 @@ MonoBehaviour:
           width: 0
           height: 0
         Params:
-        - Key: animation
+        - Key: animationKey
           Value:
-            rid: 4064563580686565464
+            rid: 4064563737480659147
+        - Key: animationClip
+          Value:
+            rid: 4064563737480659148
+        - Key: preserveFinalState
+          Value:
+            rid: 4064563737480659149
         MethodKey: PlayAnimation
-    - rid: 4064563580686565459
-      type: {class: 'ParamValue`1[[SoundData, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+    - rid: 4064563737480659130
+      type: {class: 'ParamValue`1[[SoundType, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
       data:
-        value: {fileID: 11400000, guid: 8a8eb373bfc04374eaaee972c1948857, type: 2}
-    - rid: 4064563580686565460
-      type: {class: 'ParamValue`1[[NovelGameSettings, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+        value: 0
+    - rid: 4064563737480659131
+      type: {class: 'ParamValue`1[[UnityEngine.AudioClip, UnityEngine.AudioModule]]', ns: , asm: Assembly-CSharp}
       data:
-        value: {fileID: 11400000, guid: ea343feeefa1c5e4fb58eedfac176d8c, type: 2}
-    - rid: 4064563580686565461
-      type: {class: 'ParamValue`1[[NovelGameSettings, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+        value: {fileID: 8300000, guid: 6cdb507d89d6b164c82d07b82f7373eb, type: 3}
+    - rid: 4064563737480659132
+      type: {class: 'ParamValue`1[[System.Single, mscorlib]]', ns: , asm: Assembly-CSharp}
       data:
-        value: {fileID: 11400000, guid: 901d3853321f9fd49a9cebc1e4ed19f2, type: 2}
-    - rid: 4064563580686565462
-      type: {class: 'ParamValue`1[[NovelAnimationSettings, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+        value: 1
+    - rid: 4064563737480659133
+      type: {class: 'ParamValue`1[[System.Single, mscorlib]]', ns: , asm: Assembly-CSharp}
       data:
-        value: {fileID: 11400000, guid: e81e4c0ff49ba0b49a4a76b3ca20fded, type: 2}
-    - rid: 4064563580686565463
-      type: {class: 'ParamValue`1[[NovelGameSettings, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+        value: 1
+    - rid: 4064563737480659134
+      type: {class: 'ParamValue`1[[System.Single, mscorlib]]', ns: , asm: Assembly-CSharp}
       data:
-        value: {fileID: 11400000, guid: af7807fb141daaa4881e49e29f884206, type: 2}
-    - rid: 4064563580686565464
-      type: {class: 'ParamValue`1[[NovelAnimationSettings, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+        value: 0
+    - rid: 4064563737480659135
+      type: {class: 'ParamValue`1[[NovelGameDialogue.DialogueType, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
       data:
-        value: {fileID: 11400000, guid: 364e1a58fd58f4a489109af778a9e9c8, type: 2}
+        value: 0
+    - rid: 4064563737480659136
+      type: {class: 'ParamValue`1[[UnityEngine.TextAsset, UnityEngine.CoreModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 4900000, guid: f873ffe67426dd147b7bb543c37905b9, type: 3}
+    - rid: 4064563737480659137
+      type: {class: 'ParamValue`1[[UnityEngine.Color, UnityEngine.CoreModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {r: 1, g: 1, b: 1, a: 1}
+    - rid: 4064563737480659138
+      type: {class: 'ParamValue`1[[NovelGameDialogue.DialogueType, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: 0
+    - rid: 4064563737480659139
+      type: {class: 'ParamValue`1[[UnityEngine.TextAsset, UnityEngine.CoreModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 4900000, guid: 33e609d37759fb44fa2aa25e22964513, type: 3}
+    - rid: 4064563737480659140
+      type: {class: 'ParamValue`1[[UnityEngine.Color, UnityEngine.CoreModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {r: 1, g: 1, b: 1, a: 1}
+    - rid: 4064563737480659141
+      type: {class: 'ParamValue`1[[AnimationKey, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 11400000, guid: 8ba30f91e8cea4a4fae1815181de3abc, type: 2}
+    - rid: 4064563737480659142
+      type: {class: 'ParamValue`1[[UnityEngine.AnimationClip, UnityEngine.AnimationModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 7400000, guid: 9bac2f81d2e02cd45b1fcfdfb58d754b, type: 2}
+    - rid: 4064563737480659143
+      type: {class: 'ParamValue`1[[System.Boolean, mscorlib]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: 1
+    - rid: 4064563737480659144
+      type: {class: 'ParamValue`1[[NovelGameDialogue.DialogueType, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: 0
+    - rid: 4064563737480659145
+      type: {class: 'ParamValue`1[[UnityEngine.TextAsset, UnityEngine.CoreModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 4900000, guid: 7beaa3c1a4bae434c978a2bb029b8b88, type: 3}
+    - rid: 4064563737480659146
+      type: {class: 'ParamValue`1[[UnityEngine.Color, UnityEngine.CoreModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {r: 1, g: 1, b: 1, a: 1}
+    - rid: 4064563737480659147
+      type: {class: 'ParamValue`1[[AnimationKey, Assembly-CSharp]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 11400000, guid: 55f32313b91bf8d4eae33a3348d4f4b0, type: 2}
+    - rid: 4064563737480659148
+      type: {class: 'ParamValue`1[[UnityEngine.AnimationClip, UnityEngine.AnimationModule]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: {fileID: 7400000, guid: dc597f36f8bbd7740bd7115a827878d4, type: 2}
+    - rid: 4064563737480659149
+      type: {class: 'ParamValue`1[[System.Boolean, mscorlib]]', ns: , asm: Assembly-CSharp}
+      data:
+        value: 1

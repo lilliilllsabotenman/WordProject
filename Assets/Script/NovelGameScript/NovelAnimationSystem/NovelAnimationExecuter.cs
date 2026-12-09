@@ -77,10 +77,8 @@ public class NovelAnimationExecuter
 {
     private PlayableGraph graph;
 
-    public async Task ExecuteAsync(Animator animator, NovelAnimationSettings anim, Func<bool> autoAdvancePredicate = null)
+    public async Task ExecuteAsync(Animator animator, AnimationClip clip, bool preserveFinalState, Func<bool> autoAdvancePredicate = null)
     {
-        AnimationClip clip = anim.animationClip;
-
         animator.runtimeAnimatorController = null;
 
         graph = PlayableGraph.Create();
@@ -103,7 +101,7 @@ public class NovelAnimationExecuter
 
         playable.SetTime(clip.length);
 
-        if (anim.preserveFinalState)
+        if (preserveFinalState)
         {
             // ★ Evaluate直後・Destroy直前にスナップショット
             TransformSnapshot _transform = new TransformSnapshot(animator.transform);
