@@ -193,7 +193,7 @@ namespace NovelGameDialogue
                 if (!IsSkip)
                 {
                     await WaitUntilAsync(() =>
-                        Input.GetMouseButton(0)
+                        (Input.GetMouseButton(0) && !PauseManager.IsGameInputBlocked)
                         || IsSkip
                         || cancellationToken.IsCancellationRequested);
                     await WaitUntilAsync(() => !Input.GetMouseButton(0) || cancellationToken.IsCancellationRequested);
@@ -314,9 +314,12 @@ namespace NovelGameDialogue
 
         public static async Task WaitUntilAsync(Func<bool> predicate)
         {
+            int startSceneHandle = SceneTaskGuard.CurrentSceneHandle;
+
             while (!predicate())
             {
                 await Task.Yield();
+                SceneTaskGuard.ThrowIfSceneChanged(startSceneHandle);
             }
         }
     }

@@ -208,6 +208,12 @@ public class NovelEventManager : MonoBehaviour
             dialogueCts.Token);
         await currentDialogueTask;
 
+        // 会話中にこのシーンが破棄された(OnDestroyでキャンセル済み)なら、完了通知を出さず呼び出し元ごと打ち切る。
+        if (this == null)
+        {
+            throw new OperationCanceledException();
+        }
+
         IsPlaying = false;
 
         OnDialogueFinished?.Invoke();
@@ -235,6 +241,12 @@ public class NovelEventManager : MonoBehaviour
             dialogueData,
             dialogueCts.Token);
         await currentDialogueTask;
+
+        // 会話中にこのシーンが破棄された(OnDestroyでキャンセル済み)なら、完了通知を出さず呼び出し元ごと打ち切る。
+        if (this == null)
+        {
+            throw new OperationCanceledException();
+        }
 
         IsPlaying = false;
 
@@ -361,7 +373,7 @@ public class NovelEventManager : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.RightArrow))
+        if (Input.GetKeyDown(KeyCode.RightArrow) && !PauseManager.IsPaused)
         {
             _ = SkipToSceneAsync();
         }
@@ -378,7 +390,7 @@ public class NovelEventManager : MonoBehaviour
 
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Tutorial") return;
 
-        bool holding = Input.GetKey(fastForwardKey);
+        bool holding = Input.GetKey(fastForwardKey) && !PauseManager.IsPaused;
 
         mExecutor?.SetSkip(holding);
 
@@ -398,6 +410,8 @@ public class NovelEventManager : MonoBehaviour
     {
         // シーン遷移などで破棄されたら、実行中のグラフも止める(次のノードへ進まない)。
         graphCts?.Cancel();
+        // 会話の途中で破棄された場合(一時停止→スタートに戻る等)も、会話ループを止める。
+        dialogueCts?.Cancel();
     }
 
     private void OnDisable()

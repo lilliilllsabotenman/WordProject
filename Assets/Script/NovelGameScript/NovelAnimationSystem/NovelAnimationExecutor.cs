@@ -125,7 +125,7 @@ public class NovelAnimationExecutor
         if (autoAdvancePredicate == null || !autoAdvancePredicate())
         {
             await MessageExecutor.WaitUntilAsync(() =>
-                Input.GetMouseButton(0)
+                (Input.GetMouseButton(0) && !PauseManager.IsGameInputBlocked)
                 || (autoAdvancePredicate != null && autoAdvancePredicate()));
         }
     }

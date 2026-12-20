@@ -162,7 +162,14 @@ public class BattleManager
     {
         bool correct = judgement.Judgement(words);
 
-        await ResolveJudgement(correct);
+        try
+        {
+            await ResolveJudgement(correct);
+        }
+        catch (OperationCanceledException)
+        {
+            // 判定演出中にシーンを抜けた(一時停止→スタートに戻る等)。以降の進行はしない。
+        }
     }
 
     // デバッグ用: 単語の内容に関係なく強制的に正解扱いにする。

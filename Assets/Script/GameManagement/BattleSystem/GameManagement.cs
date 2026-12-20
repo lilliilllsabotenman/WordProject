@@ -88,7 +88,7 @@ public class GameManagement : MonoBehaviour
     // デバッグ用: F1で現在のラウンドを強制的に正解扱いにする。
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F1))
+        if (Input.GetKeyDown(KeyCode.F1) && !PauseManager.IsPaused)
         {
             battleManager.DebugForceCorrect();
         }
