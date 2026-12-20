@@ -116,10 +116,12 @@ namespace MyTween
 
             EasingEvaluator evaluator = new EasingEvaluator();
             float elapsed = 0f;
+            int startSceneHandle = SceneTaskGuard.CurrentSceneHandle;
 
             while (elapsed < duration)
             {
                 await Task.Yield();
+                SceneTaskGuard.ThrowIfSceneChanged(startSceneHandle);
 
                 elapsed += (easing != null && easing.UseUnscaledTime)
                     ? Time.unscaledDeltaTime

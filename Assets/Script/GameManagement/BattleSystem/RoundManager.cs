@@ -48,7 +48,15 @@ public class RoundManager
 
         if (round.enemyData.preRoundAnimations != null)
         {
-            await round.enemyData.preRoundAnimations.PlayAsync(animationManager);
+            try
+            {
+                await round.enemyData.preRoundAnimations.PlayAsync(animationManager);
+            }
+            catch (OperationCanceledException)
+            {
+                // 演出中にシーンを抜けた(一時停止→スタートに戻る等)。以降の進行はしない。
+                return;
+            }
         }
 
         if (round.preBattleDialogueCSV != null)
@@ -96,14 +104,22 @@ public class RoundManager
     {
         RoundData round = gameData.rounds[dataIndex];
 
-        if (round.enemyData.postDialogueAnimations != null)
+        try
         {
-            await round.enemyData.postDialogueAnimations.PlayAsync(animationManager);
-        }
+            if (round.enemyData.postDialogueAnimations != null)
+            {
+                await round.enemyData.postDialogueAnimations.PlayAsync(animationManager);
+            }
 
-        if (round.roundTransitionDelay > 0f)
+            if (round.roundTransitionDelay > 0f)
+            {
+                await TweenActions.AnimateAsync(round.roundTransitionDelay, null, _ => { });
+            }
+        }
+        catch (OperationCanceledException)
         {
-            await TweenActions.AnimateAsync(round.roundTransitionDelay, null, _ => { });
+            // 演出中にシーンを抜けた(一時停止→スタートに戻る等)。以降の進行はしない。
+            return;
         }
 
         dataIndex++;

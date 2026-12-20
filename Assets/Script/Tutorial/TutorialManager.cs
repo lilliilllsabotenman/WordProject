@@ -166,7 +166,7 @@ private void Awake()
         // ===== 最初のやつ =====
         await novelEventManager.PlayAsync(tutorealData.a);
 
-        await MessageExecutor.WaitUntilAsync(() => Input.GetMouseButtonDown(0));
+        await MessageExecutor.WaitUntilAsync(() => Input.GetMouseButtonDown(0) && !PauseManager.IsGameInputBlocked);
 
         // ===== ここで文字スロット表示 =====
         t1.gameObject.SetActive(false);       
@@ -191,12 +191,12 @@ private void Awake()
             await Task.Yield();
         }
         
-        await MessageExecutor.WaitUntilAsync(() => Input.GetMouseButtonDown(0));
+        await MessageExecutor.WaitUntilAsync(() => Input.GetMouseButtonDown(0) && !PauseManager.IsGameInputBlocked);
 
         t1.gameObject.SetActive(true); 
         t1.transform.SetSiblingIndex(7); 
 
-        await MessageExecutor.WaitUntilAsync(() => Input.GetMouseButtonDown(0));
+        await MessageExecutor.WaitUntilAsync(() => Input.GetMouseButtonDown(0) && !PauseManager.IsGameInputBlocked);
 
 
         // ===== レスだ抜き解説２ =====
@@ -261,7 +261,7 @@ private void Awake()
 
         wObj.Remove(aaa);
 
-        await MessageExecutor.WaitUntilAsync(() => Input.GetMouseButtonDown(0));
+        await MessageExecutor.WaitUntilAsync(() => Input.GetMouseButtonDown(0) && !PauseManager.IsGameInputBlocked);
         Debug.Log("Tutoreal3");
         // ===== 二文字目 =====
 

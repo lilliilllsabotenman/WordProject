@@ -16,7 +16,7 @@ public abstract class MouseControlBase : MonoBehaviour
     {
         UpdateMousePosition();
 
-        if(!IsControll) return;
+        if(!IsControll || PauseManager.IsGameInputBlocked) return;
 
         if (Input.GetMouseButtonDown(0))
         {
