@@ -28,8 +28,8 @@ public class SoundExecutor
         to.volume = targetVolume;
     }
 
-    public void PlayOneShot(AudioSource source, AudioClip clip)
+    public void PlayOneShot(AudioSource source, AudioClip clip, float volume)
     {
-        source.PlayOneShot(clip);
+        source.PlayOneShot(clip, volume);
     }
 }

@@ -46,14 +46,14 @@ public class SoundManager
                 await SwitchBGM(audioClip, volume, fadeDuration, bgmVolumeCap);
                 break;
             case SoundType.SE:
-                executor.PlayOneShot(seSource, audioClip);
+                executor.PlayOneShot(seSource, audioClip, SoundVolumeSettings.SeVolume);
                 break;
         }
     }
 
     private async Task SwitchBGM(AudioClip audioClip, float volume, float fadeDuration, float volumeCap)
     {
-        float targetVolume = Mathf.Min(volume, volumeCap);
+        float targetVolume = Mathf.Min(volume, volumeCap) * SoundVolumeSettings.BgmVolume;
 
         if (current.clip == audioClip)
         {

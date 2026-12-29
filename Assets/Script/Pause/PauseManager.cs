@@ -8,11 +8,15 @@ using TMPro;
 /// 一時停止機能(Issue #32)。
 /// ゲーム起動時に自動生成され、DontDestroyOnLoadで全シーンに常駐する(シーンへの配置は不要)。
 /// Pキー、または左上の「一時停止」ボタンで一時停止し、
-/// 「スタートに戻る」(Titleシーンへ)/「元に戻る」(再開)を選べる。Titleシーンでは無効。
+/// 「スタートに戻る」(Titleシーンへ)/「元に戻る」(再開)を選べる。Title・Credit・Settingシーンでは無効。
 /// </summary>
 public class PauseManager : MonoBehaviour
 {
     private const string TitleSceneName = "Title";
+
+    // ゲーム本編ではないため、一時停止を出さないシーン
+    private static readonly string[] UnavailableSceneNames = { TitleSceneName, "Credit", "Setting" };
+
     private const KeyCode PauseKey = KeyCode.P;
 
     // シーン側のCanvas(マウスカーソル含む)より手前に描画する
@@ -111,7 +115,7 @@ public class PauseManager : MonoBehaviour
             Resume();
         }
 
-        isAvailableInScene = scene.name != TitleSceneName;
+        isAvailableInScene = System.Array.IndexOf(UnavailableSceneNames, scene.name) < 0;
         pauseButtonObject.SetActive(isAvailableInScene);
         pauseMenuObject.SetActive(false);
     }
