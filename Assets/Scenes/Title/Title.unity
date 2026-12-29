@@ -231,6 +231,10 @@ MonoBehaviour:
     SceneData:
     - sceneName: BeginPlay
       SentenceData: {fileID: 11400000, guid: 42698c04522e72141ba8b4ea7570f1ef, type: 2}
+    - sceneName: Credit
+      SentenceData: {fileID: 11400000, guid: c88f72e137faea64e92c32d398b25685, type: 2}
+    - sceneName: Setting
+      SentenceData: {fileID: 11400000, guid: c24f6a68aabef9942a11c23cdb9fa187, type: 2}
   wordContainer: {fileID: 0}
   sentenceSlots:
   - {fileID: 1635089671}
