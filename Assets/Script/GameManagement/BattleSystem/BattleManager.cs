@@ -11,7 +11,6 @@ public class BattleManager
     private TextScaleAnimation currentTextObject;
     private readonly SpriteRenderer enemySpriteRenderer;
     private readonly LifeManager lifeManager;
-    private readonly MouseControlBase mouse;
     private readonly NovelAnimationManager animationManager;
     private readonly ISoundPlayer soundPlayer;
     private readonly SoundData completeSE;
@@ -20,12 +19,7 @@ public class BattleManager
     private readonly TMPro.TextMeshProUGUI clearText;
     private readonly float judgeDelay;
 
-    private readonly SentenceJudgement judgement = new();
-
-    private readonly WordSlot wordSlot;
-    private readonly SentenceCardPlacer placer;
-    private readonly WordSlotFiller filler;
-    private readonly WordManager wordManager;
+    private readonly SentencePuzzle puzzle;
 
     private RoundData roundData;
 
@@ -59,7 +53,6 @@ public class BattleManager
         this.textAnchor = textAnchor;
         this.enemySpriteRenderer = enemySpriteRenderer;
         this.lifeManager = lifeManager;
-        this.mouse = mouse;
         this.animationManager = animationManager;
         this.soundPlayer = soundPlayer;
         this.completeSE = completeSE;
@@ -70,15 +63,14 @@ public class BattleManager
 
         this.MaximRoundIndex = maximRoundIndex;
 
-        placer = new SentenceCardPlacer(wordContainer, sentenceLayoutAnchor);
-        filler = new WordSlotFiller();
-
-        wordSlot = new WordSlot(IsFulled, filler, PlayWordPlacedSound);
-
-        wordManager = new WordManager(wordObjects, wordPool);
-
-        if(mouse == null) return;
-        mouse.MouseSubscrive(GetWordAsset);
+        puzzle = new SentencePuzzle(
+            wordContainer,
+            sentenceLayoutAnchor,
+            mouse,
+            wordObjects,
+            wordPool,
+            ResolveJudgement,
+            PlayWordPlacedSound);
     }
 
     public void InitializeBattle(
@@ -87,8 +79,7 @@ public class BattleManager
         Action gameOver,
         int MyRoundIndex)
     {
-        Debug.Log("Mouse true");
-        mouse.IsControll = true;
+        puzzle.AcceptInput = true;
         roundData = data;
 
         if (currentTextObject != null)
@@ -106,10 +97,8 @@ public class BattleManager
         lifeManager.Initialize();
         lifeManager.Subscribe(GameOver);
 
-        judgement.SetAnswer(roundData.enemyData.sentenceTemplate);
-        PlaceAndInitializeSlots();
+        puzzle.SetQuestion(roundData.enemyData.sentenceTemplate, roundData.enemyData.sentenceLayoutData);
         currentTextObject.InitializeEnemyText(roundData.enemyData, GameOver);
-        wordManager.Initialize(roundData.enemyData.sentenceTemplate);
 
         this.MyRoundIndex = MyRoundIndex;
     }
@@ -125,7 +114,7 @@ public class BattleManager
 
     public void DeactivateBattleObjects()
     {
-        wordManager.DeactivateAll();
+        puzzle.HideWords();
         // 破砕演出で既にDestroy済みの場合があるためnullチェックする。
         currentTextObject?.isFinished();
     }
@@ -135,41 +124,19 @@ public class BattleManager
     /// </summary>
     public void ReactivateWordObjects()
     {
-        wordManager.ActivateObjects();
+        puzzle.ShowWords();
     }
 
     private void Incorrect()
     {
-        PlaceAndInitializeSlots();
-
-        wordManager.Initialize(roundData.enemyData.sentenceTemplate);
+        puzzle.ResetQuestion();
 
         lifeManager.DecreaseLife();
-    }
-
-    private void PlaceAndInitializeSlots()
-    {
-        List<WordCardView> slotCards = placer.Place(roundData.enemyData.sentenceTemplate, roundData.enemyData.sentenceLayoutData);
-        wordSlot.Initialize(roundData.enemyData.sentenceTemplate, slotCards);
     }
 
     private void PlayWordPlacedSound()
     {
         soundPlayer?.Play(completeSE);
-    }
-
-    private async void IsFulled(List<WordAsset> words)
-    {
-        bool correct = judgement.Judgement(words);
-
-        try
-        {
-            await ResolveJudgement(correct);
-        }
-        catch (OperationCanceledException)
-        {
-            // 判定演出中にシーンを抜けた(一時停止→スタートに戻る等)。以降の進行はしない。
-        }
     }
 
     // デバッグ用: 単語の内容に関係なく強制的に正解扱いにする。
@@ -187,8 +154,8 @@ public class BattleManager
             currentTextObject.StopTimer();
         }
 
-        // 判定中は単語を選べないようにする。判定待ちの間に追加クリックされると isFulled が再発火し、二重判定になるため。
-        mouse.IsControll = false;
+        // 判定中は単語を選べないようにする。判定待ちの間に追加クリックされると判定が再発火し、二重判定になるため。
+        puzzle.AcceptInput = false;
 
         await TweenActions.AnimateAsync(judgeDelay, null, _ => { });
 
@@ -214,7 +181,7 @@ public class BattleManager
         Incorrect();
 
         // 不正解時はスロットを作り直したので再び選べるようにする(正解時は次ラウンドのInitializeBattleで戻る)。
-        mouse.IsControll = true;
+        puzzle.AcceptInput = true;
     }
 
     private const float ShatterForce = 15f;
@@ -273,11 +240,6 @@ public class BattleManager
             Duration = duration
         };
         await new FadeRuntimeCommand(fadeData).ExecuteAsync();
-    }
-
-    private void GetWordAsset(WordAsset word)
-    {
-        wordSlot.AddWord(word);
     }
 
     private void GameOver()
